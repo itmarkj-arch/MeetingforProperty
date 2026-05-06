@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>腾讯会议 × 物业集团 · 7 大场景业务流程演示</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f4f6fb;
+    color: #1a2340;
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #0b1a3a 0%, #1e3a8a 100%);
+    color: #fff;
+    padding: 24px 40px 18px;
+    box-shadow: 0 2px 8px rgba(11,26,58,.15);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: .5px;
+  }
+  header .subtitle {
+    margin-top: 6px;
+    font-size: 13px;
+    opacity: .82;
+  }
+  nav {
+    background: #fff;
+    border-bottom: 1px solid #e5e9f2;
+    padding: 0 40px;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  nav button {
+    background: transparent;
+    border: none;
+    padding: 14px 18px;
+    font-size: 13.5px;
+    cursor: pointer;
+    color: #5a6580;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+    transition: all .2s;
+  }
+  nav button:hover { color: #1e3a8a; background: #f8faff; }
+  nav button.active {
+    color: #1e3a8a;
+    border-bottom-color: #2b5cff;
+    font-weight: 600;
+    background: #f8faff;
+  }
+  main {
+    max-width: 1400px;
+    margin: 24px auto;
+    padding: 0 32px 60px;
+  }
+  .scene { display: none; }
+  .scene.active { display: block; }
+  .scene-header {
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 3px rgba(11,26,58,.06);
+    border-left: 4px solid #2b5cff;
+  }
+  .scene-header h2 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    color: #0b1a3a;
+  }
+  .scene-header .pain {
+    font-size: 13px;
+    color: #5a6580;
+  }
+  .scene-header .kpi {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 10px;
+    background: #fff1f0;
+    color: #a8071a;
+    border-radius: 4px;
+    font-size: 12px;
+    margin-right: 8px;
+  }
+  .scene-header .kpi.green { background: #f6ffed; color: #237804; }
+  .scene-header .kpi.blue { background: #e6f0ff; color: #1e3a8a; }
+
+  .value-block {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: linear-gradient(135deg, #f6ffed 0%, #f0f9ff 100%);
+    border: 1px solid #d9f7be;
+    border-left: 3px solid #52c41a;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: #2b3650;
+    line-height: 1.7;
+  }
+  .value-block .v-title {
+    display: inline-block;
+    font-weight: 600;
+    color: #237804;
+    font-size: 12px;
+    background: #fff;
+    padding: 1px 8px;
+    border-radius: 10px;
+    border: 1px solid #b7eb8f;
+    margin-bottom: 6px;
+  }
+  .value-block .v-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .value-block .v-col {
+    flex: 1 1 200px;
+    min-width: 200px;
+  }
+  .value-block .v-col-hdr {
+    font-weight: 600;
+    color: #1e3a8a;
+    font-size: 12px;
+    margin-bottom: 2px;
+  }
+  .value-block .v-col-hdr.llm { color: #ad4e00; }
+  .value-block .v-col-hdr.more { color: #531dab; }
+  .value-block ul {
+    margin: 2px 0 0;
+    padding-left: 16px;
+  }
+  .value-block ul li {
+    margin: 1px 0;
+    color: #4a5470;
+  }
+  .value-block ul li b {
+    color: #0b1a3a;
+  }
+
+  .flow-container {
+    background: #fff;
+    border-radius: 10px;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(11,26,58,.06);
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 24px;
+    min-height: 620px;
+  }
+  @media (max-width: 1100px) {
+    .flow-container { grid-template-columns: 1fr; }
+  }
+  .canvas-wrap {
+    position: relative;
+    background: #fafcff;
+    border: 1px solid #e5e9f2;
+    border-radius: 8px;
+    overflow-x: auto;
+    min-height: 540px;
+  }
+  .canvas-wrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 900px;
+  }
+  .node {
+    cursor: pointer;
+    transition: all .3s;
+  }
+  .node rect {
+    fill: #f4f6fb;
+    stroke: #c4cbde;
+    stroke-width: 1.5;
+    transition: all .3s;
+  }
+  .node text { fill: #5a6580; transition: all .3s; }
+  .node.done rect { fill: #e6f0ff; stroke: #2b5cff; }
+  .node.done text { fill: #0b1a3a; }
+  .node.active rect {
+    fill: #2b5cff;
+    stroke: #0b3edd;
+    filter: drop-shadow(0 4px 12px rgba(43,92,255,.4));
+  }
+  .node.active text { fill: #fff; font-weight: 600; }
+  .node.active .scene-art-frame { stroke: #fff; }
+  .node.active .scene-art-bg { fill: #fff; }
+
+  /* ====== 场景插画区：在节点内嵌的"行为视图" ====== */
+  .scene-art-frame {
+    fill: none;
+    stroke: #c4cbde;
+    stroke-width: 1;
+    transition: stroke .3s;
+  }
+  .scene-art-bg {
+    fill: #fff;
+    transition: fill .3s;
+  }
+  .node.done .scene-art-frame { stroke: #2b5cff; }
+  .node.done .scene-art-bg { fill: #fafcff; }
+  /* 场景插画里的人物 / 物件配色（保持节点 active/done 状态下也能看清） */
+  .sa-skin   { fill: #ffd9b3; }
+  .sa-hair   { fill: #2a2a2a; }
+  .sa-cloth-a{ fill: #2b5cff; }
+  .sa-cloth-b{ fill: #ff9a3c; }
+  .sa-cloth-c{ fill: #52c41a; }
+  .sa-cloth-d{ fill: #8c8c8c; }
+  .sa-line   { stroke: #2a2a2a; stroke-width: 1.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .sa-line-thin { stroke: #5a6580; stroke-width: 1; fill: none; stroke-linecap: round; }
+  .sa-fill-soft { fill: #e6f0ff; }
+  .sa-fill-warm { fill: #fff1e0; }
+  .sa-fill-grass{ fill: #f6ffed; }
+  .sa-screen { fill: #0b1a3a; }
+  .sa-accent { fill: #2b5cff; }
+  .sa-warn   { fill: #ff4d4f; }
+  .sa-water  { fill: #69b1ff; }
+
+  .node.pulse rect { animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse {
+    0%, 100% { filter: drop-shadow(0 0 0 rgba(255,196,0,0)); }
+    50% { filter: drop-shadow(0 0 12px rgba(255,196,0,.9)); }
+  }
+  /* P0-① 当前节点涟漪（ripple）— 两圈错位扩散 */
+  .ripple-ring {
+    fill: none;
+    stroke: #ffb020;
+    stroke-width: 2;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .node.active ~ .ripples .ripple-ring,
+  .ripple-on {
+    animation: rippleExpand 1.6s ease-out infinite;
+  }
+  @keyframes rippleExpand {
+    0%   { r: 30; opacity: .55; stroke-width: 2; }
+    100% { r: 78; opacity: 0;   stroke-width: .5; }
+  }
+  /* done 状态节点右上角对勾 */
+  .node-check {
+    stroke: #2b5cff;
+    stroke-width: 2.2;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+  }
+  .node.done .node-check {
+    animation: drawCheck .35s ease-out forwards;
+  }
+  @keyframes drawCheck {
+    to { stroke-dashoffset: 0; }
+  }
+  .arrow { stroke: #c4cbde; stroke-width: 1.8; fill: none; transition: stroke .4s; }
+  .arrow.done { stroke: #2b5cff; stroke-width: 2.2; }
+  .arrow-head { fill: #c4cbde; transition: fill .4s; }
+  .arrow-head.done { fill: #2b5cff; }
+  /* P0-② 箭头描边扫光（当前激活的那条） */
+  .arrow.flowing {
+    stroke: #2b5cff;
+    stroke-width: 2.6;
+    stroke-dasharray: 8 4;
+    animation: dashFlow .9s linear infinite;
+  }
+  @keyframes dashFlow {
+    to { stroke-dashoffset: -24; }
+  }
+  /* P0-③ 数据包光点（沿 path 跑） */
+  .data-packet {
+    fill: #ffb020;
+    filter: drop-shadow(0 0 6px rgba(255,176,32,.9));
+  }
+  .role-band {
+    fill: #f0f3fa;
+    stroke: #e5e9f2;
+    stroke-width: 1;
+  }
+  .role-label {
+    font-size: 11px;
+    fill: #8892a6;
+    font-weight: 600;
+  }
+
+  .side-panel {
+    background: linear-gradient(180deg, #fafcff 0%, #fff 100%);
+    border: 1px solid #e5e9f2;
+    border-radius: 8px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  .side-panel .step-tag {
+    display: inline-block;
+    background: #2b5cff;
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .side-panel h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    color: #0b1a3a;
+  }
+  .side-panel .meta {
+    font-size: 12px;
+    color: #5a6580;
+    background: #f4f6fb;
+    padding: 8px 10px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    line-height: 1.8;
+  }
+  .side-panel .meta b { color: #0b1a3a; font-weight: 600; }
+  .side-panel .desc {
+    font-size: 13px;
+    color: #2a3346;
+    line-height: 1.75;
+    flex: 1;
+  }
+  .side-panel .desc .highlight {
+    background: linear-gradient(transparent 60%, #fff7cc 60%);
+    font-weight: 600;
+  }
+
+  /* P0-④ 侧栏 4 卡结构（触发/调用/SLA/产出） */
+  .step-cards { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+  .step-cards.enter .card {
+    animation: cardSlideIn .28s ease-out both;
+  }
+  .step-cards.enter .card:nth-child(1) { animation-delay: 0ms; }
+  .step-cards.enter .card:nth-child(2) { animation-delay: 70ms; }
+  .step-cards.enter .card:nth-child(3) { animation-delay: 140ms; }
+  .step-cards.enter .card:nth-child(4) { animation-delay: 210ms; }
+  @keyframes cardSlideIn {
+    from { opacity: 0; transform: translateX(14px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .card {
+    background: #fff;
+    border: 1px solid #e5e9f2;
+    border-radius: 7px;
+    padding: 9px 11px;
+    position: relative;
+  }
+  .card .card-hdr {
+    font-size: 10.5px;
+    color: #8892a6;
+    font-weight: 600;
+    letter-spacing: .6px;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .card .card-hdr .idx {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: #2b5cff;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+  }
+  .card .card-body { font-size: 12.5px; color: #1a2340; line-height: 1.6; }
+  .card .card-body code {
+    background: #f4f6fb;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 11.5px;
+    color: #0b3edd;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+  }
+  .card.card-sla .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .card.card-sla .chip {
+    background: #f0f6ff;
+    color: #1e3a8a;
+    border: 1px solid #c9dbff;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+  }
+  .card.card-role-0 { border-left: 3px solid #ff9a2e; }
+  .card.card-role-1 { border-left: 3px solid #2b5cff; }
+  .card.card-role-2 { border-left: 3px solid #52c41a; }
+
+  /* 自动播放按钮、速度切换 */
+  .auto-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    align-items: center;
+    font-size: 11.5px;
+    color: #5a6580;
+  }
+  .auto-row button {
+    border: 1px solid #c4cbde;
+    background: #fff;
+    border-radius: 5px;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 11.5px;
+    color: #1a2340;
+  }
+  .auto-row button.active { background: #2b5cff; color: #fff; border-color: #2b5cff; }
+  .auto-row .spd { display: inline-flex; gap: 3px; margin-left: auto; }
+  .auto-row .spd button { padding: 3px 7px; font-size: 11px; }
+
+  /* 顶部面包屑 */
+  .breadcrumb {
+    font-size: 11px;
+    color: #8892a6;
+    margin-bottom: 6px;
+  }
+  .breadcrumb b { color: #1e3a8a; }
+
+  /* 键盘提示 */
+  .kbd-tip {
+    font-size: 11px;
+    color: #8892a6;
+    margin-top: 10px;
+    padding: 6px 8px;
+    background: #f8faff;
+    border-radius: 5px;
+    border: 1px dashed #d6def0;
+    line-height: 1.7;
+  }
+  .kbd {
+    display: inline-block;
+    padding: 0 5px;
+    background: #fff;
+    border: 1px solid #c4cbde;
+    border-bottom-width: 2px;
+    border-radius: 3px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 10.5px;
+    color: #0b1a3a;
+    margin: 0 2px;
+  }
+  .controls {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px dashed #e5e9f2;
+  }
+  .controls button {
+    flex: 1;
+    padding: 9px 12px;
+    border-radius: 6px;
+    border: 1px solid #c4cbde;
+    background: #fff;
+    color: #1a2340;
+    font-size: 12.5px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .18s;
+  }
+  .controls button:hover:not(:disabled) { border-color: #2b5cff; color: #1e3a8a; }
+  .controls button.primary { background: #2b5cff; border-color: #2b5cff; color: #fff; }
+  .controls button.primary:hover:not(:disabled) { background: #0b3edd; }
+  .controls button:disabled { opacity: .45; cursor: not-allowed; }
+
+  .progress-bar {
+    height: 4px;
+    background: #e5e9f2;
+    border-radius: 2px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .progress-bar .fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2b5cff, #52c41a);
+    transition: width .4s ease;
+    border-radius: 2px;
+  }
+  .progress-text {
+    font-size: 11.5px;
+    color: #8892a6;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .tip {
+    margin-top: 18px;
+    font-size: 12px;
+    color: #8892a6;
+    text-align: center;
+    padding: 10px;
+    background: #f8faff;
+    border-radius: 6px;
+    border: 1px dashed #c4cbde;
+  }
+
+  /* ======= 节点图标徽章 ======= */
+  .node-icon-bg {
+    fill: #fff;
+    stroke: #c4cbde;
+    stroke-width: 1.2;
+    transition: all .3s;
+  }
+  .node.done .node-icon-bg { stroke: #2b5cff; fill: #f0f6ff; }
+  .node.active .node-icon-bg { stroke: #fff; fill: #fff; }
+  .node-icon-text {
+    font-size: 16px;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  /* ======= 业务架构图模块（沿用 property_proof.html v2.3 的 RFP 施工级 SVG） ======= */
+  .arch {
+    background: #fbfcff;
+    border: 1px solid #e6ebf5;
+    border-radius: 10px;
+    padding: 18px 22px 16px;
+    margin-top: 20px;
+    box-shadow: 0 1px 3px rgba(11,26,58,.04);
+  }
+  .arch-title {
+    font-size: 14px;
+    color: #2b5cff;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .arch-title::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 14px;
+    background: #2b5cff;
+    border-radius: 2px;
+  }
+  .arch-title .arch-src {
+    margin-left: auto;
+    font-size: 11px;
+    color: #8892a6;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+  .arch svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+  }
+  .arch-cap {
+    font-size: 12.5px;
+    color: #5a6478;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed #e6ebf5;
+    line-height: 1.75;
+  }
+  .arch-cap b { color: #2b5cff; }
+
+  footer {
+    text-align: center;
+    color: #8892a6;
+    font-size: 12px;
+    padding: 24px 20px 40px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>腾讯会议 × 物业集团 · 8 大业务场景流程演示</h1>
+  <div class="subtitle">点击流程节点或使用"下一步"按钮，查看每一步的动作、涉及系统与 SLA 要求 · RFP v2.4 配套</div>
+</header>
+
+<nav id="nav">
+  <button class="active" data-scene="s1">S1 · 智慧物业业主维保场景</button>
+  <button data-scene="s2">S2 · 业主大会合规录证场景</button>
+  <button data-scene="s3">S3 · 云协同巡检/品检场景</button>
+  <button data-scene="s4">S4 · 会议决策提效场景</button>
+  <button data-scene="s5">S5 · 员工培训场景</button>
+  <button data-scene="s6">S6 · 外部供应商评标/评审场景</button>
+  <button data-scene="s7">S7 · 大型政策宣贯会点检场景</button>
+  <button data-scene="s8">S8 · 线上招聘面试场景</button>
+</nav>
+
+<main id="main"></main>
+
+<footer>
+  演示数据来源：property_proof.html · v2.3 · 所有 NFR/API/工作量均与论证报告一致
+</footer>
+
+<script src="property_arch_svgs.js"></script>
+<script>
+/* ============ 7 个场景的流程数据 ============ */
+const scenes = {
+  s1: {
+    title: "S1 · 智慧物业业主维保场景",
+    pain: "工单平均处置时长 36h、同一问题反复派单、管家权责不清、证据碎片化",
+    kpis: [
+      { t: "处置时长 36h → 4h", cls: "green" },
+      { t: "首问解决率 ↑ 28pt", cls: "green" },
+      { t: "入会成功率 ≥99.9%", cls: "blue" }
+    ],
+    roles: ["客户侧系统", "腾讯会议能力", "新建模块"],
+    steps: [
+      { role: 0, title: "业主投诉工单升级", meta: "触发系统：工单平台（明源/金蝶云/致远）", api: "PUT /tickets/{id}/escalate", time: "0s", desc: "管家尝试 2 次未解决，系统将工单状态由 <span class='highlight'>open → escalated</span>，自动触发远程会诊流程。" },
+      { role: 0, title: "工单 Webhook 推送到集成层", meta: "协议：HTTPS Webhook (at-least-once)", api: "POST /webhook/ticket-escalated", time: "P95 < 2s", desc: "工单系统通过 Webhook 把工单元数据（项目 ID、问题类型、现场照片 URL、管家工号）<span class='highlight'>推送到腾讯会议集成层</span>。" },
+      { role: 1, title: "REST 建会 + 入会链接生成", meta: "腾讯会议 API：POST /v1/meetings", api: "建会 + 入会链接", time: "P95 < 2s", desc: "集成层调用腾讯会议 REST API 创建专属会议室，自动拉入三方角色：<span class='highlight'>现场管家 / 区域专家 / 工程总监</span>，入会链接回写工单。" },
+      { role: 0, title: "企微/APP 一键入会", meta: "终端：企业微信 / 自研 APP", api: "嵌入会控 SDK", time: "入会 < 5s", desc: "管家在工单页面点“进入会诊”，企微内嵌 SDK 一键入会，现场摄像头画面 + 专家共享屏幕同屏呈现。" },
+      { role: 1, title: "ASR 实时转写 + 关键词抓取", meta: "腾讯会议：WebSocket 流式 ASR", api: "wss://asr.meeting.qq.com", time: "首字 < 800ms", desc: "语音实时转写为文字流，并行抓取关键词（漏水/断电/电梯故障等），作为<span class='highlight'>下一步纪要抽取的原料</span>。" },
+      { role: 2, title: "LLM 自动生成处置纪要", meta: "新建模块：纪要抽取服务（私有化 LLM 可选）", api: "POST /v1/summary/extract", time: "会后 5 分钟内", desc: "基于 ASR 全文 + 会议元数据，大模型抽取<span class='highlight'>问题诊断、处置方案、责任人、截止时间</span>四要素，生成结构化纪要。" },
+      { role: 0, title: "结果 Webhook 回写工单", meta: "协议：HTTPS Webhook", api: "POST /webhook/meeting-finished", time: "RPO = 5 分钟", desc: "云录制 MP4 以 S3 PUT 方式入客户 COS，纪要 + 录制 URL + 至信链 tx_hash 一起<span class='highlight'>回写工单</span>，工单状态 escalated → resolved。" },
+      { role: 0, title: "至信链存证 + BI 看板更新", meta: "至信链 TrustSQL + BI 数据湖", api: "SHA-256 上链 + Kafka 入仓", time: "P95 < 10s", desc: "会议录制文件哈希值上链存证，用于业主投诉追溯；BI 看板<span class='highlight'>自动刷新处置时长指标</span>，CEO 端可实时看到首问解决率。" }
+    ],
+    value: {
+      data: [
+        "<b>问题知识库沉淀</b>：每张工单 = 一段 ASR + 一段处置纪要 + 一段视频，3 个月可形成<b>本集团专属故障图谱</b>",
+        "<b>新工程师培训素材</b>：典型工单一键转课程，新员工 2 周顶 6 个月经验",
+        "<b>厂商 KPI 量化</b>：电梯/水暖/消防各厂商响应时长、复发率有据可查，作为续约/扣款依据",
+        "<b>业主投诉举证</b>：至信链哈希支撑法庭/物管办调证，反向降低物业被诉成本"
+      ],
+      llm: [
+        "<b>智能派单</b>：基于历史工单 + 管家能力画像，新工单进来 LLM 自动推荐最合适的专家与处置方案",
+        "<b>故障预判</b>：同一户型/同一楼栋的<b>同类故障 3 次以上自动预警</b>，转预防性维护工单",
+        "<b>处置质量稽核</b>：LLM 比对纪要 vs SOP，识别处置不规范，自动回流培训中台（S5）",
+        "<b>会前知识检索</b>：建会同时把历史相似案例 RAG 推送到专家面前，开会即带方案"
+      ],
+      more: [
+        "<b>客户满意度</b>：4h 闭环 + 视频反馈，NPS 提升 15-25pt",
+        "<b>组织协同</b>：管家-区域-总监三层一会拉齐，组织审批层级压缩",
+        "<b>保险理赔</b>：视频+纪要+上链证据可直接对接财产险快赔通道"
+      ]
+    }
+  },
+
+  s2: {
+    title: "S2 · 业主大会合规录证场景",
+    pain: "业主大会决议被诉无效占 67%、签到造假、投票过程不透明、无法自证合规",
+    kpis: [
+      { t: "决议诉讼无效 67% → 0%", cls: "green" },
+      { t: "决议周期 45天 → 7天", cls: "green" },
+      { t: "3000 业主并发 / 投票 P95<1s", cls: "blue" }
+    ],
+    roles: ["客户侧系统", "腾讯会议能力", "新建模块"],
+    steps: [
+      { role: 0, title: "业主名册同步与资格核验", meta: "对接：不动产登记 / 业主档案库", api: "GET /owners?project={id}", time: "T-7 天", desc: "从不动产登记库同步在册业主，<span class='highlight'>身份证号仅存 hash</span>，输出可投票名册（含房号、面积、投票权重）。" },
+      { role: 1, title: "会议创建 + 人脸核身入会", meta: "腾讯会议 SDK + 公安一所 eID", api: "POST /v1/meetings + 人脸核身", time: "入会 P95 < 3s", desc: "业主大会创建，每位业主入会强制触发<span class='highlight'>活体检测 + 人脸比对</span>，不通过者无法参会；3000 业主并发支持。" },
+      { role: 1, title: "录制开启 + ASR 全文存证", meta: "腾讯会议云录制 + WebSocket ASR", api: "录制自动开启", time: "建会即开启", desc: "全程云录制 + 实时转写，<span class='highlight'>带水印与时间戳</span>，保证证据完整、不可伪造、可追溯到发言人。" },
+      { role: 2, title: "电子投票 + 实时结果计算", meta: "新建模块：投票引擎（强一致写入）", api: "POST /vote/cast", time: "P95 < 1s", desc: "按议题推送投票面板，业主手机端一人一票（含赞成/反对/弃权），<span class='highlight'>按面积加权实时统计</span>，结果秒级可视化。" },
+      { role: 2, title: "决议电子签章", meta: "新建模块：e-签 / 法大大电子签章", api: "POST /sign/contract", time: "< 5s", desc: "投票结束后，业主委员会委员进行电子签章，决议全文加盖<span class='highlight'>时间戳章 + CA 章</span>，形成正式决议文件。" },
+      { role: 1, title: "三链路 SHA-256 上链至信链", meta: "腾讯云至信链 TrustSQL", api: "POST /tsql/chain/record", time: "上链成功率 ≥99.9%", desc: "投票结果、会议录制文件、决议 PDF 分别计算 SHA-256 并<span class='highlight'>三链上链</span>，形成防篡改证据链。" },
+      { role: 0, title: "政务回写 + 备案归档", meta: "对接：街道办政务平台", api: "POST /govplatform/filing", time: "T+1 天", desc: "决议与存证链接异步回写街道办与住建局备案系统，<span class='highlight'>法院可通过 GET /evidence/{id} 直连调证</span>。" },
+      { role: 0, title: "业主监督席只读回看", meta: "新建模块：监督门户 SPA", api: "GET /evidence/{meeting_id}", time: "会后立即可用", desc: "未参会业主/监督方通过监督门户只读回看全程录制、投票明细、决议文本、上链哈希，实现<span class='highlight'>事后可追溯、事前可监督</span>。" }
+    ],
+    value: {
+      data: [
+        "<b>合规决议资产化</b>：每场业主大会形成「投票表+决议PDF+录制+三链哈希」<b>四合一证据包</b>，可直供住建/法院",
+        "<b>历史决议库</b>：决议结构化入库，新业委会上任<b>1 天可调阅 5 年决议</b>",
+        "<b>政务对接降本</b>：街道办自助调证，物业每年减少 70%+ 配合调查工时",
+        "<b>诉讼成本下降</b>：决议无效率从 67% 压到 0%，单项目年均省律师/诉讼费 30-80 万"
+      ],
+      llm: [
+        "<b>决议合规预审</b>：LLM 比对议题 vs《物业管理条例》，<b>会前自动生成合规风险清单</b>",
+        "<b>智能议题问答</b>：业主入会前对议题不明白可向 LLM 提问，理解度直接提升",
+        "<b>会议纪要自动生成</b>：基于 ASR 输出可签字版决议草稿，业委会效率 ×3",
+        "<b>反对意见聚类</b>：LLM 把发言反对意见分类，物业可针对性补充说明，避免决议被推翻"
+      ],
+      more: [
+        "<b>政府关系</b>：街道办/住建局认可的合规样板，承接政府治理项目时显著加分",
+        "<b>品牌资产</b>：「合规可追溯」成为高端楼盘卖点 → 拓展高端 TOP 项目",
+        "<b>业主信任</b>：监督门户公开 = 反向倒逼物业自律，投诉率结构性下降"
+      ]
+    }
+  },
+
+  s3: {
+    title: "S3 · 云协同巡检/品检场景",
+    pain: "督查成本高（差旅+人力）、结果靠自觉拍照、异地代演频发、AI 识别落地难",
+    kpis: [
+      { t: "督查频次 季度 → 每周", cls: "green" },
+      { t: "异地代演 0 容忍", cls: "green" },
+      { t: "9 路并发 / 弱网抗 40% 丢包", cls: "blue" }
+    ],
+    roles: ["现场端", "腾讯会议能力", "中台模块"],
+    steps: [
+      { role: 0, title: "督查任务派发", meta: "系统：品质稽核平台（自研/明源）", api: "POST /inspect/dispatch", time: "T-1 天", desc: "区域总监在系统内选定 <span class='highlight'>9 个项目 + 10 类检查项</span>（保洁/秩序/设施/消防/园林等），生成督查单并派发到现场督查员。" },
+      { role: 0, title: "现场 APP 推流开启", meta: "终端：督查 APP + RTMP 网关盒子", api: "RTMP 推流协议", time: "0s 启动", desc: "督查员到现场后开启 APP 推流，<span class='highlight'>GPS 水印强制注入画面</span>，老小区专网场景使用边缘网关盒子推流保证连通。" },
+      { role: 1, title: "9 路并发进入腾讯会议布局", meta: "腾讯会议九宫格多路接入", api: "入会 + 布局控制", time: "入会 < 5s", desc: "督查主管端看到 9 路现场画面同屏，支持<span class='highlight'>抽查任意一路放大 + 双向语音指派</span>。弱网环境 200kbps 保底音视频可用。" },
+      { role: 1, title: "腾讯会议 SIP/H.323 级联视频分析服务器", meta: "腾讯会议原生：SIP/H.323 互联互通（零开发）", api: "SIP INVITE / H.323 Q.931 入会", time: "实时级联", desc: "客户侧视频分析服务器作为<span class='highlight'>SIP/H.323 终端拨入腾讯会议</span>，与 9 路督查画面在同一会议内级联；腾讯会议本身不做 AI 识别，也不直接旁路视频，仅通过标准协议提供多路接入通道。" },
+      { role: 2, title: "视频分析服务器 · AI 抽帧识别品质问题", meta: "新建模块：SIP/H.323 视频分析服务器（YOLO/TI-Image）", api: "POST /ai/inspect/detect", time: "P95 < 3s · 准确率 ≥92% · 抽帧 2fps", desc: "<span class='highlight'>客户侧自建视频分析服务器</span>从级联通道取流，做抽帧 + YOLO/TI-Image 推理 + 关键帧/水印/时间戳信息抽取，自动识别<span class='highlight'>10 类品质问题（垃圾堆积/绿化枯萎/设施损坏/消防通道堵塞等）</span>并输出扣分建议。" },
+      { role: 2, title: "督查主管人工复核与扣分", meta: "新建模块：扣分打分 UI + 离线复核", api: "POST /inspect/score", time: "实时", desc: "督查主管在屏上拖拽扣分项到具体画面位置，覆盖 AI 判断，<span class='highlight'>扣分表按项目/区域/管家自动聚合</span>。" },
+      { role: 1, title: "GPS 水印 + 云录制存证", meta: "腾讯会议云录制 + 水印服务", api: "录制自动带水印", time: "全程留档", desc: "推流画面<span class='highlight'>强制注入 GPS + 时间戳 + 工号水印</span>，云录制文件保留 180 天，防止摆拍、异地代演，伪造检测准确率 ≥99%。" },
+      { role: 2, title: "扣分 Webhook → 工单派发", meta: "新建模块：工单批量派发引擎", api: "POST /webhook/inspect-done", time: "T+0 分钟", desc: "扣分项实时触发整改工单，<span class='highlight'>按项目-管家-整改时限自动派发</span>，同时回写物业 OA，形成闭环考核。" },
+      { role: 2, title: "BI 数据湖 + 区域榜单", meta: "新建模块：BI 数据湖（ClickHouse）", api: "Kafka → ClickHouse", time: "T+1 日", desc: "扣分数据入湖，生成<span class='highlight'>区域排名、管家 PK 榜、问题热力图</span>，为下月督查路线提供数据依据。" }
+    ],
+    value: {
+      data: [
+        "<b>督查图谱</b>：每周 9 路 × 10 类问题 × 多项目，年沉淀 <b>50 万+ 张品质问题打标图</b>，成为行业级数据资产",
+        "<b>差旅成本归零</b>：原跨城督查差旅 ¥800-2000/次/人 → 0；纯 SaaS 模式年省百万级",
+        "<b>厂商扣款依据</b>：保洁/绿化/秩序外包扣款<b>有视频+水印+AI 标注</b>，外包商无话可说",
+        "<b>问题热力地图</b>：高频问题楼栋/管家显性化，反向驱动专项整改 + 培训复训"
+      ],
+      llm: [
+        "<b>AI 自检模型迭代</b>：每张人工复核结果反喂模型，<b>3 个月可让识别准确率从 92% → 97%</b>",
+        "<b>督查路线智能推荐</b>：LLM 基于历史扣分热力 + 业主投诉，自动生成下周督查路线，覆盖度 ×2",
+        "<b>整改建议自动化</b>：识别到问题后 LLM 直接给出 SOP 整改步骤 + 预计耗时，下发即可执行",
+        "<b>跨项目问题聚类</b>：LLM 发现「连续 5 个项目都是同一品牌设备故障」 → 触发集团级供应商谈判"
+      ],
+      more: [
+        "<b>品质口碑</b>：连续督查 = 品质稳定 → 业主续费率 / 二次承接率提升",
+        "<b>承接拓展</b>：可将督查能力作为<b>SaaS 产品反向卖给同业小型物业</b>",
+        "<b>ESG 报告素材</b>：连续合规督查可写入 ESG 年报，支撑上市/融资"
+      ]
+    }
+  },
+
+  s4: {
+    title: "S4 · 会议决策提效场景",
+    pain: "集团→区域→项目→会议 串行汇报反射弧长达 45 天，决议漂移、预警滞后",
+    kpis: [
+      { t: "反射弧 45天 → 20天", cls: "green" },
+      { t: "决议追踪率 ≥90%", cls: "green" },
+      { t: "BI 钻取 P95<2s / 数据新鲜度 30min", cls: "blue" }
+    ],
+    roles: ["会议体系", "数据管道", "BI 消费"],
+    steps: [
+      { role: 0, title: "L4 项目周会：一线议题录入", meta: "腾讯会议 + 会议主题 schema 规范", api: "会议 metadata 规范填报", time: "每周 T", desc: "项目经理按<span class='highlight'>统一 metadata 模板</span>（议题/问题/决议/责任人/截止）填报会议主题，避免各 BU 口径散乱。" },
+      { role: 0, title: "L3 区域月会：汇总 + 预警", meta: "腾讯会议 + BI 看板下钻", api: "BI 钻取 L4 议题", time: "每月 T+3", desc: "区域总监在月会上<span class='highlight'>直接钻取本区域所有 L4 会议的关键词热度</span>，识别出系统性问题，形成区域预警。" },
+      { role: 1, title: "ASR 实时入仓 + LLM 抽取指标", meta: "腾讯会议 ASR + LLM 指标抽取", api: "POST /v1/summary/indicators", time: "会后 30 分钟内", desc: "L1-L4 所有会议 ASR 流式入 ClickHouse，LLM 从转写文本中<span class='highlight'>结构化抽取经营指标</span>（收缴率/投诉率/交付率/成本率）。" },
+      { role: 1, title: "决议状态机 Kafka 追踪", meta: "新建模块：决议状态机", api: "Kafka at-least-once", time: "最终一致 < 60s", desc: "每条决议分配 ID，<span class='highlight'>通过 Kafka 跨级追踪 open → doing → done</span>，超期未闭环自动跳级预警到上级会议。" },
+      { role: 2, title: "L2 事业部月会：经营仪表盘", meta: "FineBI / Tableau + ClickHouse", api: "BI 钻取 P95 < 2s", desc: "事业部总经理在会上<span class='highlight'>从集团 KPI 一路钻取到某个项目的某个工单</span>，事实即证据，脱离“汇报文学”。", time: "月会现场" },
+      { role: 2, title: "L1 集团月会：跨 BU 比对", meta: "融合视图（BU × 区域 × 项目）", api: "物化视图查询", time: "月会现场", desc: "集团 CEO 看到<span class='highlight'>跨 BU 横向比对 + 决议跨级追踪状态</span>，当场决策是否升级为战略议题，进入 S7 宣贯流程。" },
+      { role: 1, title: "决议回流 + 跨月追踪", meta: "状态机 + 月度归档", api: "GET /decisions/status", time: "次月持续", desc: "本月未闭环决议自动进入下月经营会待办，<span class='highlight'>决议闭环率作为 BU 经营考核硬指标</span>，反射弧从 45 天压到 20 天。" },
+      { role: 2, title: "存储分级：L1 保 3 年 / L4 保 90 天", meta: "COS 智能分层 + KMS 加密", api: "COS 生命周期策略", time: "持续", desc: "按会议层级自动分级存储，<span class='highlight'>L1 战略会 3 年、L2 1 年、L3 180 天、L4 90 天</span>，兼顾合规留痕与成本。" }
+    ],
+    value: {
+      data: [
+        "<b>决议数字资产化</b>：年沉淀 <b>10 万+ 条结构化决议</b>，可按 BU/区域/责任人多维查询",
+        "<b>反射弧腰斩</b>：经营决策从「报表驱动」升级为「事实驱动」，反射弧 45 → 20 天",
+        "<b>跨级穿透</b>：CEO 一次会议可下钻到任意会议，<b>「汇报文学」彻底退场</b>",
+        "<b>BU 经营画像</b>：决议闭环率、预警响应时长成 BU 总裁年度考核硬指标"
+      ],
+      llm: [
+        "<b>会议指标自动抽取</b>：LLM 从 ASR 中结构化抽取「收缴率/投诉率/交付率」等，免去人工填表",
+        "<b>预警自动升级</b>：LLM 检测某区域指标异常，<b>自动把议题升级到上一级月会议程</b>",
+        "<b>战略一致性扫描</b>：LLM 比对各 BU 决议 vs 集团战略，识别执行偏差，月度输出对齐报告",
+        "<b>会议要点提炼</b>：4 小时月会 LLM 5 分钟生成「3 个关键议题 + 8 个待办」"
+      ],
+      more: [
+        "<b>战略落地速度</b>：CEO 决策到一线管家执行从 45 天 → 15 天",
+        "<b>组织效率</b>：减少 60% 各级经营汇报 PPT 制作工时",
+        "<b>资本市场叙事</b>：「数据驱动的物业集团」估值溢价"
+      ]
+    }
+  },
+
+  s5: {
+    title: "S5 · 员工培训场景",
+    pain: "培训“学了≠会做”、到达率 40% 无法核实、投诉率与培训脱钩、员工能力档案不联动",
+    kpis: [
+      { t: "管家能力分 ↑ 25%", cls: "green" },
+      { t: "到达率校验准确率 ≥98%", cls: "green" },
+      { t: "AI 弹问 P95<2s / 能力回写<15min", cls: "blue" }
+    ],
+    roles: ["员工端", "腾讯会议能力", "HR/LMS 层"],
+    steps: [
+      { role: 0, title: "管家 HR 档案 + 能力模型同步", meta: "HR（北森/SF）+ 新建能力模型", api: "SCIM 同步 + 能力标签", time: "T-1 天", desc: "从 HR 同步组织树与<span class='highlight'>岗位能力模型</span>（如“漏水处理”、”投诉沟通”），匹配每位管家当前能力短板。" },
+      { role: 1, title: "直播课开讲（3000+ 并发）", meta: "腾讯会议 Webinar + SDK 嵌入", api: "POST /v1/webinars", time: "入会 < 5s", desc: "导师开讲，全集团管家在企微内嵌 SDK 入会，<span class='highlight'>支持 3000+ 并发直播</span>，全程 ASR 实时转写带角色/情感。" },
+      { role: 2, title: "AI 教练实时弹问", meta: "新建模块：AI 教练侧边栏", api: "POST /ai/coach/quiz", time: "P95 < 2s", desc: "课程中 AI 教练基于当前讲解<span class='highlight'>每 3-5 分钟弹出 1 个情景化问题</span>（“业主说我家漏水三天了你们怎么处理”），员工手机答题。" },
+      { role: 2, title: "答题评分 + 复训触发", meta: "LLM rubric 评分引擎", api: "POST /ai/coach/score", time: "< 3s", desc: "基于 rubric 评分（0-5 分），<span class='highlight'>低于 3 分自动触发复训任务</span>入个人学习清单，复训触发延迟 < 10s。" },
+      { role: 1, title: "课程水印 + 到达率双校验", meta: "腾讯会议水印 + 弹问应答记录", api: "双重校验", time: "全程", desc: "通过<span class='highlight'>水印识别 + 弹问作答记录双重校验</span>到达率，打卡虚假识别准确率 ≥98%，杜绝“挂机凑时长”。" },
+      { role: 2, title: "课程素材包生成", meta: "新建模块：课程素材打包流水线", api: "POST /course/package", time: "T+1 日", desc: "课程录制 + ASR + 课堂互动内容，<span class='highlight'>沉淀在培训系统中回放</span>，支撑后续复训与新员工调阅。" },
+      { role: 0, title: "能力分回写员工能力档案", meta: "员工能力档案接口 + 中间层抽象", api: "PUT /hr/employee/{id}/skills", time: "课后 15min 内", desc: "个人能力分<span class='highlight'>15 分钟内回写员工能力档案</span>，支持晋升/薪酬/岗位调整决策；HR 接口变更通过中间层 2h 内切换。" },
+      { role: 0, title: "能力 vs 投诉率 ROI 验证", meta: "BI + 能力-投诉率相关性分析", api: "SELECT corr(skill, complaint)", time: "季度复盘", desc: "对比<span class='highlight'>管家能力分与所辖项目投诉率的相关系数 ρ</span>，目标 ρ > 0.4 作为培训中台价值验收硬门槛。" }
+    ],
+    value: {
+      data: [
+        "<b>能力数据资产</b>：每位管家形成<b>多维能力画像</b>（漏水/电梯/沟通/投诉处理…），动态更新",
+        "<b>培训 ROI 量化</b>：能力分 ↔ 投诉率相关系数 ρ 可量化，培训预算从「拍脑袋」到「按 ρ 投放」",
+        "<b>晋升/调岗证据</b>：HR 决策有据，避免论资排辈、降低用人风险",
+        "<b>课程素材沉淀</b>：每堂课自动产出课程素材包，<b>3 年沉淀 500+ 高质量内部课</b>，可对外授权"
+      ],
+      llm: [
+        "<b>AI 教练个性化</b>：LLM 基于个人能力短板<b>动态生成弹问</b>，千人千题",
+        "<b>1v1 模拟陪练</b>：业主投诉/电梯故障等场景，AI 扮业主，管家口语对练，反复磨练",
+        "<b>自动课程生成</b>：典型工单/纪要/督查录像 → LLM 一键生成短课程，零人工制作",
+        "<b>知识 RAG 搜索</b>：管家上岗遇到罕见问题，企微问 LLM 即可调出历史最佳处置案例"
+      ],
+      more: [
+        "<b>员工流失率</b>：成长可见 + 晋升透明 → 一线管家年流失率下降 5-10pt",
+        "<b>服务质量稳定</b>：能力达标后再上岗 → 业主投诉结构性下降",
+        "<b>管培生加速</b>：新员工 6 个月达标周期压缩到 2 个月"
+      ]
+    }
+  },
+
+  s6: {
+    title: "S6 · 外部供应商评标/评审场景",
+    pain: "串标围标难查、评标过程无痕、纪检事后调证难、腐败敞口大",
+    kpis: [
+      { t: "腐败敞口 -30%", cls: "green" },
+      { t: "追溯率 15% → 95%", cls: "green" },
+      { t: "上链 P95<10s / WORM ≥10 年", cls: "blue" }
+    ],
+    roles: ["SRM/OA 系统", "腾讯会议+至信链", "纪检门户"],
+    steps: [
+      { role: 0, title: "SRM 评标事件触发", meta: "SRM（用友/鼎捷/甄云）+ OA（泛微/致远）", api: "POST /srm/bid/start (OAuth2)", time: "评标启动", desc: "采购部在 SRM 发起评标，系统自动同步<span class='highlight'>评委名单 + 供应商标书</span>，通过 OAuth2/REST 对接腾讯会议。" },
+      { role: 1, title: "创建评标会议 + 强水印 + 云录制", meta: "腾讯会议 API + 水印服务", api: "POST /v1/meetings + 水印", time: "P95 < 2s", desc: "自动创建评标专属会议室，<span class='highlight'>强制水印含工号+时间戳</span>，云录制自动开启、不可关闭，保证过程留痕。" },
+      { role: 1, title: "评委人脸核身入会 + 异地检测", meta: "公安一所 eID + 网络隔离检测", api: "POST /identity/verify", time: "入会前", desc: "评委入会前必须通过<span class='highlight'>活体检测 + 人脸比对</span>，系统同时检测异地/异网（识别代操作），不通过者直接拦截。" },
+      { role: 1, title: "ASR 转写 + LLM 结构化抽取", meta: "腾讯会议 ASR + LLM 发言抽取", api: "POST /ai/summary/structured", time: "会中流式", desc: "实时 ASR 转写评委发言，LLM 抽取<span class='highlight'>每位评委对每个标项的打分依据 + 关键词</span>，写入 ClickHouse 结构化表。" },
+      { role: 2, title: "录制文件 SHA-256 上链至信链", meta: "腾讯云至信链 TrustSQL", api: "POST /tsql/chain/record", time: "P95 < 10s", desc: "录制结束后自动计算 SHA-256 哈希值<span class='highlight'>上链至信链</span>，tx_hash 返回到集成层，形成不可篡改的电子证据。" },
+      { role: 2, title: "结构化打分 + 离群值检测", meta: "新建模块：打分离群检测引擎", api: "POST /bid/score/analyze", time: "实时", desc: "基于所有评委打分，系统<span class='highlight'>自动识别异常打分</span>（如某评委对某供应商明显偏高/偏低），提示纪检重点关注，防串标。" },
+      { role: 0, title: "回写 SRM（tx_hash + 录制 URL）", meta: "SRM 评标归档接口", api: "PUT /srm/bid/{id}/result", time: "T+30s", desc: "评标结果<span class='highlight'>tx_hash + 录制 URL + 打分表</span>一并回写 SRM，供应商定标流程继续，证据链已完整。" },
+      { role: 2, title: "纪检独立门户只读审阅", meta: "新建模块：纪检门户 SPA + RBAC", api: "GET /evidence/{bid_id}", time: "全程/事后", desc: "纪检通过独立门户<span class='highlight'>只读审阅 ASR 全文、录制视频、打分表、上链哈希</span>，支持秒级关键词检索，追溯率 15% → 95%。" }
+    ],
+    value: {
+      data: [
+        "<b>评标证据链资产</b>：每场评标 = 视频+ASR+打分+上链哈希「四件套」，<b>10 年 WORM 存证</b>",
+        "<b>纪检效能</b>：纪检调证从「跑现场调录像 3 天」→「门户秒级检索 + 关键词定位」",
+        "<b>合规底牌</b>：可应对外部审计、巡视、上市审核，证据齐全无短板",
+        "<b>供应商画像</b>：累计评标记录形成供应商表现库，复用于来年评标参考"
+      ],
+      llm: [
+        "<b>串标围标识别</b>：LLM 分析评委发言相似度、打分模式相似度，<b>自动识别可疑团伙</b>",
+        "<b>异常打分解释</b>：LLM 对极值打分自动生成解释提示，纪检定向追问",
+        "<b>评标质量评估</b>：LLM 比对发言深度 vs 打分，识别「打分不看标书」的水评委",
+        "<b>合规风险扫描</b>：LLM 比对评委发言 vs《采购法》/《招投标法》，会中实时合规告警"
+      ],
+      more: [
+        "<b>采购成本</b>：透明评标 + 供应商画像 → 谈判筹码增加，采购成本降 3-8%",
+        "<b>反腐威慑</b>：「全程上链可追溯」公开宣示，结构性减少寻租空间",
+        "<b>资本市场审计</b>：上市公司应对内控审计、舞弊审计的标杆方案"
+      ]
+    }
+  },
+
+  s7: {
+    title: "S7 · 大型政策宣贯会点检场景",
+    pain: "CEO 宣贯到一线衰减至 45%、战略执行 45 天才落地、无法量化理解度",
+    kpis: [
+      { t: "到达率 45% → 70%+", cls: "green" },
+      { t: "战略执行周期 45天 → 15天", cls: "green" },
+      { t: "万人 webinar / 要点 15min 送达", cls: "blue" }
+    ],
+    roles: ["HR + 组织端", "腾讯会议能力", "数据回流"],
+    steps: [
+      { role: 0, title: "HR 同步组织树 + 员工标签", meta: "HR（北森/SF）+ SCIM 协议", api: "GET /scim/v2/Users", time: "T-1 天", desc: "宣贯前从 HR 同步全集团组织树，给每位员工打上<span class='highlight'>区域/项目/岗位标签</span>，用于后续分层抽查与穿透度热力图。" },
+      { role: 1, title: "CEO 开 webinar（上限 1 万人）", meta: "腾讯会议 Webinar API", api: "POST /v1/webinars", time: "现场直播", desc: "CEO 开讲，全员在企微/APP 内嵌 SDK 入会，<span class='highlight'>支持 1 万人并发 webinar</span>，全程 ASR 实时转写。" },
+      { role: 1, title: "LLM 抽取 3 个要点 + QA", meta: "腾讯会议 ASR + LLM 要点抽取", api: "POST /v1/summary/keypoints", time: "会后 15min", desc: "基于 ASR 全文，大模型自动抽取<span class='highlight'>3 个最核心要点 + 5 个常见 QA</span>，生成精简卡片素材。" },
+      { role: 2, title: "企微要点卡片全员推送", meta: "企微应用消息 API + 点击埋点", api: "POST /cgi-bin/message/send", time: "15 分钟内送达", desc: "要点卡片<span class='highlight'>15 分钟内推送到全集团所有员工企微</span>，附点击埋点，记录查看/点击/停留时长；推送延迟自动降级短信/钉钉/飞书。" },
+      { role: 2, title: "反向抽查调度器：分层抽 10%", meta: "新建模块：分层抽样引擎", api: "POST /survey/dispatch", time: "T+1 日", desc: "按组织树<span class='highlight'>分层抽 10% 员工</span>（区域/岗位均衡、避免重复），自动发起 3 分钟 1v1 复述小会邀请。" },
+      { role: 1, title: "3 分钟复述小会 + 录制", meta: "腾讯会议 1v1 会议 API", api: "POST /v1/meetings + ASR", time: "员工自主参与", desc: "员工用 3 分钟<span class='highlight'>口述复述宣贯要点</span>，全程录制+ASR，导师/AI 教练可实时介入。参与率低则绑定 OKR 考核推动。" },
+      { role: 2, title: "LLM rubric 复述评分 0-5 分", meta: "bge-large-zh 向量 + LLM rubric", api: "POST /ai/rubric/score", time: "评分误差 ≤0.5", desc: "基于 <span class='highlight'>bge-large-zh 向量比对 + LLM rubric 评分</span>，输出 0-5 分理解度，首月人工校准建立 rubric 校准集。" },
+      { role: 2, title: "Kafka → ClickHouse 三层热力图", meta: "Kafka + ClickHouse + PGVector", api: "聚合查询 P95 < 500ms", time: "会后 2h 更新", desc: "所有事件经 Kafka 入 ClickHouse，<span class='highlight'>集团→区域→项目三层穿透度热力图</span>会后 2 小时更新，CEO 可下钻到最弱区域。" },
+      { role: 0, title: "数据回流 CEO：下次重讲清单", meta: "战略知识库 + 向量检索", api: "PGVector 相似度检索", time: "次日", desc: "系统分析出<span class='highlight'>哪些要点理解度 <60%</span>，形成下次宣贯“需重讲清单”回流 CEO；战略知识库 ≥500 条/年支撑新员工入职追溯。" }
+    ],
+    value: {
+      data: [
+        "<b>战略知识库</b>：CEO 历次宣贯 + 要点 + 复述评分形成<b>战略级语料库 ≥500 条/年</b>，跨届传承",
+        "<b>到达率可量化</b>：从「我以为大家都懂」→「集团/区域/项目三层热力图」",
+        "<b>新员工入职</b>：3 个月内 CEO 战略要点全部追溯，文化对齐周期 ×3",
+        "<b>组织对齐度量</b>：理解度 < 60% 的区域/BU 即组织断点，专项干预"
+      ],
+      llm: [
+        "<b>千人千卡片</b>：LLM 基于员工岗位/区域/历史，<b>对同一战略生成不同侧重的要点卡片</b>",
+        "<b>1v1 AI 复述官</b>：LLM 扮 CEO 与员工对话验收，员工不再尴尬于真人前复述",
+        "<b>战略 RAG 助手</b>：员工日常工作遇到方向疑惑，企微问 LLM 即可获取「CEO 当时怎么说」",
+        "<b>下次宣贯智能编排</b>：LLM 自动从「弱项要点」反向生成下次宣贯的演讲提纲，CEO 减负"
+      ],
+      more: [
+        "<b>战略执行速度</b>：CEO 战略到一线行动的反射弧从 45 天 → 15 天",
+        "<b>文化沉淀</b>：高质量内部宣贯库可对外开放为<b>「物业行业开放课」</b>，建立行业话语权",
+        "<b>组织韧性</b>：新政策快速触达 + 复述验证，应对市场剧变更敏捷"
+      ]
+    }
+  },
+
+  s8: {
+    title: "S8 · 线上招聘面试场景",
+    pain: "面试无录像、面试官凭印象、跨城差旅高、6 月留存与面试质量无关联、招聘是 HR 最贵但最不数字化的环节",
+    kpis: [
+      { t: "到岗周期 35天 → ≤25天", cls: "green" },
+      { t: "6 月留存率 +8pt", cls: "green" },
+      { t: "候选人入会成功率 ≥99.5%", cls: "blue" }
+    ],
+    roles: ["自研 HRSaaS / ATS", "腾讯会议能力", "新建模块（行为/画像）"],
+    steps: [
+      { role: 0, title: "ATS 面试事件触发 Webhook", meta: "自研 HRSaaS · ATS 招聘模块", api: "POST /webhook/interview-created", time: "排面后即时", desc: "HR 在 ATS 排定面试，系统通过 Webhook 把<span class='highlight'>候选人 ID + 岗位 + 轮次 + 应到面试官</span>推送到调度引擎，触发会议创建。" },
+      { role: 2, title: "面试官池调度引擎智能匹配", meta: "新建模块：面试官池 + CalDAV 日历", api: "POST /interviewer/dispatch", time: "P95 < 500ms", desc: "按<span class='highlight'>岗位/语言/级别/可用日历</span>从面试官池匹配最合适的人，自动防冲突、防一人多场、防资质不符；中高管面试自动拉 HRBP+业务+CEO 三轮串联。" },
+      { role: 1, title: "REST 建会 + 候选人 H5/小程序入会链接", meta: "腾讯会议 API：POST /v1/meetings", api: "建会 + H5 入会链接", time: "P95 < 2s", desc: "调度引擎调腾讯会议 API 创建专属面试会议室，<span class='highlight'>候选人短信/邮件/企微收到 H5 入会链接，免装客户端</span>，面试官在企微内嵌 SDK 直接进。" },
+      { role: 1, title: "候选人 eID 人脸核身（防代面）", meta: "公安一所 eID + 活体检测", api: "POST /identity/verify", time: "入会前", desc: "候选人入会前必须通过<span class='highlight'>活体 + 人脸比对 + eID 身份证比对</span>，不通过直接拦截；防代面 SLA 99.9%，杜绝“枪手”代面。" },
+      { role: 1, title: "ASR 实时转写 + 多面试官评价同屏", meta: "腾讯会议 ASR + 评价协同表", api: "wss + 协同表 SDK", time: "会中流式", desc: "ASR 实时转写候选人/面试官发言，面试官侧边栏看到<span class='highlight'>5 维度评分卡 + 多面试官实时同步评分（写后即锁防互相抄）</span>。" },
+      { role: 2, title: "LLM 简历画像 + 追问助手", meta: "新建模块：LLM 追问引擎", api: "POST /ai/interview/probe", time: "实时建议", desc: "LLM 基于候选人简历自动出题，会中根据 ASR 内容<span class='highlight'>给面试官实时追问建议</span>，新晋面试官培养周期从半年缩到 1 个月。" },
+      { role: 1, title: "云录制（候选人授权后）+ 30 天默认保留", meta: "腾讯会议云录制 + 客户 OSS", api: "MP4 + 回调 PUT", time: "会后", desc: "候选人入会前已电子签授权同意书，会议结束云录制<span class='highlight'>自动 PUT 客户自有 OSS</span>，默认保留 30 天，符合个保法/GDPR。" },
+      { role: 2, title: "LLM 结构化抽取：优势/疑点/建议", meta: "新建模块：面试结构化抽取服务", api: "POST /ai/interview/extract", time: "会后 15min", desc: "基于 ASR 全文 + 评价表 + 简历，LLM 自动生成<span class='highlight'>「优势 3 点 / 疑点 2 点 / 录用建议」</span>，回写 ATS 候选人详情页。" },
+      { role: 0, title: "回写 ATS + 候选人画像库 + 面试官行为集市", meta: "自研 HRSaaS + PG + ClickHouse", api: "PUT /ats/interview/{id}/result", time: "T+15min", desc: "评价 + 视频 URL + 抽取结果一并回写 ATS；候选人画像库<span class='highlight'>跨次关联同一候选人</span>；面试官行为数据集市记录通过率/6 月留存/打分严苛度，HRD 看板下钻。" }
+    ],
+    value: {
+      data: [
+        "<b>面试过程数字资产</b>：每场面试 = 视频+ASR+评价表+LLM 建议「四件套」，<b>30 天默认保留</b> + 候选人入选后归档至画像库",
+        "<b>面试官效能榜</b>：HRD 第一次看到<b>「放水面试官」与「瓶颈面试官」</b>，反向培养",
+        "<b>候选人画像库</b>：跨次关联，避免重复面试与漏掉黑名单，同一候选人多次应聘自动合并",
+        "<b>跨城差旅 -60%+</b>：中高管/校招/外包准入面试全部线上化，差旅成本结构性下降"
+      ],
+      llm: [
+        "<b>千岗千题</b>：LLM 基于候选人简历 + 岗位 JD <b>自动出题与追问点</b>，新晋面试官也能问出深度问题",
+        "<b>会中追问助手</b>：面试官侧边栏实时建议追问方向，避免「面试官冷场」与「候选人套路答」",
+        "<b>面试质量回归分析</b>：LLM 关联面试评分 vs 6 月留存，识别<b>「评分高但留存低」的面试官</b>",
+        "<b>合规问题扫描</b>：LLM 实时检测面试官是否问到性别/年龄/婚育/民族等违规问题，事中阻断"
+      ],
+      more: [
+        "<b>校招承载力</b>：从同日 30-50 场 → 同日 200+ 场，<b>校招旺季不再是 HR 噩梦</b>",
+        "<b>雇主品牌</b>：候选人 H5 免装客户端 + LLM 追问深度，候选人体验在行业头部",
+        "<b>跨场景联动</b>：S8 沉淀的「面试官能力数据」可反向校准 S5 培训重点，形成 HR 数据闭环"
+      ]
+    }
+  }
+};
+
+
+/* ============ 节点图标启发式映射 ============ */
+function iconFor(title, role) {
+  const t = title;
+  const m = [
+    [/(工单|投诉|任务|名册|档案|同步|schema|SRM|OA|HR)/, '📋'],
+    [/(Webhook|推送|卡片|消息|触发)/, '🔔'],
+    [/(建会|创建.*会议|会议创建|开.*会|webinar|Webinar|Webinar|直播)/, '📞'],
+    [/(入会|一键入会)/, '👥'],
+    [/(推流|RTMP|现场)/, '📡'],
+    [/(ASR|转写|语音)/, '🎙️'],
+    [/(AI|LLM|大模型|抽取|识别|教练|弹问|要点)/, '🤖'],
+    [/(录制|存证|留档)/, '🎬'],
+    [/(水印|识别.*伪造|到达率)/, '💧'],
+    [/(人脸|核身|活体|eID|身份)/, '🪪'],
+    [/(投票|议题|决议)/, '🗳️'],
+    [/(签章|电子签)/, '✍️'],
+    [/(上链|至信链|SHA|hash|存证)/, '🔗'],
+    [/(BI|仪表|看板|钻取|热力|榜单|数据湖|指标)/, '📊'],
+    [/(打分|评分|复核|扣分|离群|rubric|Rubric)/, '⭐️'],
+    [/(复述|抽查|抽样)/, '🎯'],
+    [/(培训|课程|SCORM|能力)/, '🎓'],
+    [/(政务|备案|回写.*SRM|回写.*工单|回写)/, '🏛️'],
+    [/(Kafka|入仓|入湖|管道|状态机)/, '🔄'],
+    [/(门户|SPA|审阅|监督席)/, '🔍']
+  ];
+  for (const [re, icon] of m) if (re.test(t)) return icon;
+  return role === 0 ? '🏢' : role === 1 ? '🎥' : '🧩';
+}
+
+/* ============ 场景插画库（200×120 viewBox 内绘制人物行为/流程节点视图） ============
+   设计原则：
+   - 不是图标、不是 logo，而是"动作场景缩略图"：人物 + 物件 + 上下文
+   - 风格统一：扁平商业插画（Storyset / unDraw 同源）
+   - 三色泳道呼应：客户系统暖橙、腾讯会议蓝、新建模块绿
+   - 内含 ~5-12 个图元（背景/人物/手势/道具/数据流），保证"一眼能看出在干什么"
+   - 命中策略：先按 title 关键词匹配场景画，未命中走 role 兜底（办公桌/视频窗/服务器机柜）
+*/
+const SCENE_VIEWBOX = '0 0 200 120';
+
+const SCENE_LIB = {
+  // S1
+  '业主投诉工单升级': `
+    <rect x="0" y="0" width="200" height="120" class="sa-fill-warm" rx="6"/>
+    <!-- 楼道墙 -->
+    <rect x="0" y="80" width="200" height="40" fill="#ffe7c2"/>
+    <rect x="20" y="55" width="32" height="35" fill="#ffd591" stroke="#d48806" stroke-width="1"/>
+    <rect x="28" y="62" width="6" height="8" fill="#0b1a3a"/>
+    <rect x="40" y="62" width="6" height="8" fill="#0b1a3a"/>
+    <!-- 漏水滴 -->
+    <path d="M70 30 Q70 36 73 36 Q76 36 76 30 Q73 22 73 22 Z" class="sa-water"/>
+    <ellipse cx="73" cy="78" rx="6" ry="2" class="sa-water" opacity=".5"/>
+    <ellipse cx="73" cy="80" rx="3" ry="1" class="sa-water"/>
+    <!-- 业主（左侧、举手机、张嘴） -->
+    <circle cx="95" cy="48" r="9" class="sa-skin"/>
+    <path d="M86 44 Q95 32 104 44 L104 50 Q95 47 86 50 Z" class="sa-hair"/>
+    <circle cx="92" cy="48" r="1" fill="#2a2a2a"/>
+    <circle cx="98" cy="48" r="1" fill="#2a2a2a"/>
+    <ellipse cx="95" cy="53" rx="2" ry="1.2" class="sa-warn"/>
+    <rect x="86" y="58" width="20" height="28" rx="3" class="sa-cloth-b"/>
+    <rect x="103" y="62" width="6" height="11" rx="1.5" class="sa-screen"/>
+    <rect x="104" y="64" width="4" height="6" fill="#69b1ff"/>
+    <!-- 怒气符号 -->
+    <text x="80" y="32" font-size="11" class="sa-warn" font-weight="bold">!</text>
+    <text x="76" y="40" font-size="9" class="sa-warn" font-weight="bold">!</text>
+    <!-- 管家（右侧、平板、皱眉） -->
+    <circle cx="145" cy="50" r="9" class="sa-skin"/>
+    <path d="M136 47 Q145 38 154 47 L154 51 Q145 48 136 51 Z" class="sa-hair"/>
+    <circle cx="142" cy="50" r="1" fill="#2a2a2a"/>
+    <circle cx="148" cy="50" r="1" fill="#2a2a2a"/>
+    <path d="M141 56 Q145 54 149 56" class="sa-line"/>
+    <rect x="136" y="60" width="20" height="28" rx="3" class="sa-cloth-a"/>
+    <rect x="138" y="62" width="3" height="3" fill="#fff"/>
+    <text x="139" y="65" font-size="3" fill="#2b5cff">ID</text>
+    <!-- 平板：升级红色按钮 -->
+    <rect x="155" y="65" width="22" height="16" rx="2" class="sa-screen"/>
+    <rect x="157" y="68" width="18" height="3" class="sa-warn"/>
+    <rect x="157" y="73" width="12" height="2" fill="#fff" opacity=".6"/>
+    <rect x="157" y="76" width="9" height="2" fill="#fff" opacity=".6"/>
+  `,
+  '工单 Webhook 推送到集成层': `
+    <rect x="0" y="0" width="200" height="120" class="sa-fill-soft" rx="6"/>
+    <!-- 左侧：工单系统屏幕 -->
+    <rect x="14" y="22" width="58" height="72" rx="4" class="sa-screen"/>
+    <rect x="18" y="26" width="50" height="6" class="sa-cloth-b"/>
+    <rect x="18" y="36" width="50" height="3" fill="#fff" opacity=".5"/>
+    <rect x="18" y="42" width="40" height="3" fill="#fff" opacity=".4"/>
+    <rect x="18" y="48" width="44" height="3" fill="#fff" opacity=".4"/>
+    <rect x="18" y="58" width="50" height="20" fill="#1f3a8a"/>
+    <text x="22" y="71" font-size="6" fill="#7dd3fc" font-family="monospace">ticket.json</text>
+    <!-- 数据包（飞行中） -->
+    <rect x="86" y="50" width="22" height="14" rx="3" class="sa-cloth-c"/>
+    <text x="91" y="60" font-size="6" fill="#fff" font-weight="bold">JSON</text>
+    <path d="M76 57 L86 57 M108 57 L122 57" class="sa-line" stroke-dasharray="3 2"/>
+    <polygon points="86,57 80,54 80,60" fill="#2a2a2a"/>
+    <polygon points="122,57 128,54 128,60" fill="#2a2a2a"/>
+    <!-- 上方触发标识 -->
+    <text x="93" y="40" font-size="8" class="sa-cloth-a" font-weight="bold">POST</text>
+    <!-- 右侧：集成层云 + 网关 -->
+    <ellipse cx="160" cy="42" rx="28" ry="10" fill="#fff"/>
+    <ellipse cx="148" cy="38" rx="14" ry="8" fill="#fff"/>
+    <ellipse cx="172" cy="38" rx="14" ry="8" fill="#fff"/>
+    <text x="148" y="44" font-size="6" fill="#5a6580">Integration</text>
+    <rect x="135" y="62" width="50" height="34" rx="3" fill="#fff" stroke="#2b5cff" stroke-width="1.4"/>
+    <rect x="140" y="68" width="40" height="4" class="sa-accent"/>
+    <rect x="140" y="76" width="32" height="3" fill="#5a6580" opacity=".4"/>
+    <rect x="140" y="82" width="38" height="3" fill="#5a6580" opacity=".4"/>
+    <rect x="140" y="88" width="20" height="3" class="sa-cloth-c"/>
+  `,
+  'REST 建会 + 入会链接生成': `
+    <rect x="0" y="0" width="200" height="120" class="sa-fill-soft" rx="6"/>
+    <!-- 中央服务器：腾讯会议 API -->
+    <rect x="78" y="40" width="44" height="44" rx="4" class="sa-cloth-a"/>
+    <circle cx="100" cy="55" r="3" fill="#fff"/>
+    <rect x="84" y="64" width="32" height="3" fill="#fff" opacity=".7"/>
+    <rect x="84" y="70" width="24" height="3" fill="#fff" opacity=".5"/>
+    <rect x="84" y="76" width="28" height="3" fill="#fff" opacity=".5"/>
+    <text x="83" y="92" font-size="6" class="sa-cloth-a" font-weight="bold">Meeting API</text>
+    <!-- 三方角色：现场管家（左下） -->
+    <circle cx="30" cy="68" r="7" class="sa-skin"/>
+    <path d="M23 64 Q30 56 37 64 L37 68 Q30 65 23 68 Z" class="sa-hair"/>
+    <rect x="22" y="74" width="16" height="22" rx="2" class="sa-cloth-b"/>
+    <text x="20" y="106" font-size="6" fill="#5a6580">现场管家</text>
+    <!-- 区域专家（左上） -->
+    <circle cx="30" cy="28" r="7" class="sa-skin"/>
+    <path d="M23 24 Q30 16 37 24 L37 28 Q30 25 23 28 Z" class="sa-hair"/>
+    <rect x="22" y="34" width="16" height="14" rx="2" class="sa-cloth-c"/>
+    <text x="20" y="20" font-size="6" fill="#5a6580">区域专家</text>
+    <!-- 工程总监（右） -->
+    <circle cx="170" cy="50" r="7" class="sa-skin"/>
+    <path d="M163 46 Q170 38 177 46 L177 50 Q170 47 163 50 Z" class="sa-hair"/>
+    <rect x="162" y="56" width="16" height="22" rx="2" class="sa-cloth-d"/>
+    <text x="158" y="92" font-size="6" fill="#5a6580">工程总监</text>
+    <!-- 三条会议入会连线 -->
+    <path d="M40 68 L78 62" class="sa-line" stroke-dasharray="2 2"/>
+    <path d="M40 32 L78 50" class="sa-line" stroke-dasharray="2 2"/>
+    <path d="M162 50 L122 56" class="sa-line" stroke-dasharray="2 2"/>
+    <!-- 链接图标 -->
+    <circle cx="100" cy="20" r="9" fill="#fff" stroke="#2b5cff" stroke-width="1.4"/>
+    <path d="M96 20 L104 20 M97 17 L97 23 M103 17 L103 23" class="sa-line" stroke="#2b5cff"/>
+    <text x="92" y="14" font-size="5" class="sa-cloth-a">link</text>
+  `,
+  '企微/APP 一键入会': `
+    <rect x="0" y="0" width="200" height="120" class="sa-fill-warm" rx="6"/>
+    <!-- 管家手持手机（左侧） -->
+    <circle cx="40" cy="40" r="9" class="sa-skin"/>
+    <path d="M31 36 Q40 27 49 36 L49 41 Q40 38 31 41 Z" class="sa-hair"/>
+    <circle cx="37" cy="40" r="1" fill="#2a2a2a"/>
+    <circle cx="43" cy="40" r="1" fill="#2a2a2a"/>
+    <path d="M36 45 Q40 47 44 45" class="sa-line"/>
+    <rect x="30" y="50" width="22" height="32" rx="3" class="sa-cloth-b"/>
+    <!-- 手机（管家手持） -->
+    <rect x="50" y="58" width="20" height="34" rx="3" class="sa-screen"/>
+    <rect x="52" y="62" width="16" height="22" fill="#69b1ff"/>
+    <circle cx="60" cy="73" r="4" fill="#fff"/>
+    <polygon points="58,70 58,76 64,73" fill="#2b5cff"/>
+    <text x="53" y="89" font-size="4" fill="#fff">JOIN</text>
+    <!-- 数据传输线 -->
+    <path d="M75 75 Q105 60 130 75" class="sa-line" stroke-dasharray="3 2" stroke="#2b5cff"/>
+    <text x="95" y="55" font-size="6" class="sa-cloth-a" font-weight="bold">SDK</text>
+    <!-- 右侧：会议视频窗 -->
+    <rect x="120" y="32" width="68" height="56" rx="4" class="sa-screen"/>
+    <!-- 现场摄像头画面（左半） -->
+    <rect x="124" y="36" width="30" height="48" fill="#1f3a8a"/>
+    <circle cx="139" cy="50" r="5" class="sa-skin"/>
+    <rect x="132" y="58" width="14" height="20" rx="2" class="sa-cloth-b"/>
+    <text x="125" y="82" font-size="4" fill="#7dd3fc">现场画面</text>
+    <!-- 专家共享屏（右半） -->
+    <rect x="156" y="36" width="28" height="48" fill="#0f172a"/>
+    <rect x="159" y="40" width="22" height="3" fill="#7dd3fc"/>
+    <rect x="159" y="46" width="18" height="2" fill="#fff" opacity=".5"/>
+    <rect x="159" y="50" width="20" height="2" fill="#fff" opacity=".5"/>
+    <rect x="159" y="56" width="16" height="20" fill="#1e293b"/>
+    <text x="159" y="82" font-size="4" fill="#7dd3fc">专家共享</text>
+    <!-- 一键入会按钮 -->
+    <rect x="86" y="92" width="36" height="14" rx="7" class="sa-cloth-a"/>
+    <text x="92" y="102" font-size="7" fill="#fff" font-weight="bold">一键入会</text>
+  `,
+  'ASR 实时转写 + 关键词抓取': `
+    <rect x="0" y="0" width="200" height="120" class="sa-fill-soft" rx="6"/>
+    <!-- 左侧：人物在说话 -->
+    <circle cx="38" cy="50" r="11" class="sa-skin"/>
+    <path d="M27 46 Q38 34 49 46 L49 51 Q38 48 27 51 Z" class="sa-hair"/>
+    <circle cx="34" cy="50" r="1.2" fill="#2a2a2a"/>
+    <circle cx="42" cy="50" r="1.2" fill="#2a2a2a"/>
+    <ellipse cx="38" cy="56" rx="3" ry="1.5" fill="#2a2a2a"/>
+    <rect x="26" y="62" width="24" height="34" rx="3" class="sa-cloth-a"/>
+    <!-- 麦克风 -->
+    <rect x="55" y="48" width="6" height="14" rx="3" class="sa-screen"/>
+    <rect x="56" y="62" width="4" height="6" fill="#5a6580"/>
+    <rect x="52" y="68" width="12" height="2" fill="#5a6580"/>
+    <!-- 声波 -->
+    <path d="M65 50 Q70 52 65 54" class="sa-line" stroke="#2b5cff"/>
+    <path d="M70 47 Q78 52 70 57" class="sa-line" stroke="#2b5cff"/>
+    <path d="M75 44 Q86 52 75 60" class="sa-line" stroke="#2b5cff"/>
+    <!-- 中段：流式文本 -->
+    <rect x="92" y="34" width="100" height="52" rx="4" fill="#fff" stroke="#c4cbde"/>
+    <rect x="96" y="38" width="92" height="3" class="sa-screen"/>
+    <text x="96" y="50" font-size="5" fill="#5a6580">[00:12] 业主反映厨房漏水…</text>
+    <text x="96" y="58" font-size="5" fill="#5a6580">[00:15] 管家：已关闭水阀</text>
+    <text x="96" y="66" font-size="5" fill="#5a6580">[00:20] 专家建议更换…</text>
+    <!-- 关键词高亮 -->
+    <rect x="146" y="46" width="22" height="6" class="sa-warn" opacity=".25"/>
+    <text x="148" y="51" font-size="5" class="sa-warn" font-weight="bold">漏水</text>
+    <rect x="118" y="62" width="20" height="6" class="sa-cloth-c" opacity=".25"/>
+    <text x="119" y="67" font-size="5" class="sa-cloth-c" font-weight="bold">水阀</text>
+    <!-- 标签 -->
+    <text x="100" y="82" font-size="6" class="sa-cloth-a" font-weight="bold">实时转写 · 首字 &lt;800ms</text>
+    <!-- 顶部 ASR 标签 -->
+    <rect x="92" y="20" width="36" height="12" rx="6" class="sa-cloth-a"/>
+    <text x="100" y="29" font-size="7" fill="#fff" font-weight="bold">ASR</text>
+  `,
+  'LLM 自动生成处置纪要': `
+    <rect x="0" y="0" width="200" height="120" class="sa-fill-grass" rx="6"/>
+    <!-- 左侧：原料（音频波形） -->
+    <rect x="10" y="46" width="40" height="32" rx="3" fill="#fff" stroke="#52c41a"/>
+    <path d="M14 62 L18 56 L22 66 L26 52 L30 68 L34 58 L38 64 L42 56 L46 62" class="sa-line" stroke="#52c41a"/>
+    <text x="14" y="80" font-size="5" fill="#5a6580">ASR 全文</text>
+    <!-- 大模型核心（中央） -->
+    <rect x="68" y="32" width="64" height="60" rx="6" class="sa-cloth-c"/>
+    <circle cx="100" cy="56" r="14" fill="#fff" opacity=".95"/>
+    <circle cx="100" cy="56" r="9" class="sa-cloth-c"/>
+    <circle cx="100" cy="56" r="5" fill="#fff"/>
+    <text x="92" y="59" font-size="7" class="sa-cloth-c" font-weight="bold">LLM</text>
+    <!-- 神经网络节点装饰 -->
+    <circle cx="78" cy="44" r="2" fill="#fff"/>
+    <circle cx="122" cy="44" r="2" fill="#fff"/>
+    <circle cx="78" cy="80" r="2" fill="#fff"/>
+    <circle cx="122" cy="80" r="2" fill="#fff"/>
+    <line x1="78" y1="44" x2="100" y2="56" stroke="#fff" opacity=".5"/>
+    <line x1="122" y1="44" x2="100" y2="56" stroke="#fff" opacity=".5"/>
+    <line x1="78" y1="80" x2="100" y2="56" stroke="#fff" opacity=".5"/>
+    <line x1="122" y1="80" x2="100" y2="56" stroke="#fff" opacity=".5"/>
+    <!-- 右侧：结构化纪要文档 -->
+    <rect x="148" y="20" width="46" height="80" rx="3" fill="#fff" stroke="#c4cbde"/>
+    <rect x="152" y="24" width="38" height="4" class="sa-cloth-a"/>
+    <text x="152" y="38" font-size="5" fill="#5a6580">▸ 诊断</text>
+    <rect x="152" y="40" width="34" height="2" fill="#5a6580" opacity=".3"/>
+    <text x="152" y="50" font-size="5" fill="#5a6580">▸ 方案</text>
+    <rect x="152" y="52" width="34" height="2" fill="#5a6580" opacity=".3"/>
+    <text x="152" y="62" font-size="5" fill="#5a6580">▸ 责任人</text>
+    <rect x="152" y="64" width="30" height="2" fill="#5a6580" opacity=".3"/>
+    <text x="152" y="74" font-size="5" fill="#5a6580">▸ 截止</text>
+    <rect x="152" y="76" width="26" height="2" class="sa-warn" opacity=".5"/>
+    <text x="152" y="92" font-size="5" class="sa-cloth-c" font-weight="bold">✓ 4 要素</text>
+  `,
+  '结果 Webhook 回写工单': `
+    <rect x="0" y="0" width="200" height="120" class="sa-fill-warm" rx="6"/>
+    <!-- 云端（左上） -->
+    <ellipse cx="40" cy="28" rx="22" ry="9" fill="#fff"/>
+    <ellipse cx="32" cy="24" rx="10" ry="7" fill="#fff"/>
+    <ellipse cx="48" cy="24" rx="10" ry="7" fill="#fff"/>
+    <text x="28" y="30" font-size="6" fill="#5a6580">腾讯会议云</text>
+    <!-- 录制 MP4 文件图标 -->
+    <rect x="22" y="42" width="20" height="26" rx="2" fill="#fff" stroke="#2b5cff"/>
+    <polygon points="22,42 38,42 42,46 42,68 22,68" fill="#fff" stroke="#2b5cff"/>
+    <text x="24" y="58" font-size="5" class="sa-cloth-a" font-weight="bold">MP4</text>
+    <text x="24" y="64" font-size="4" fill="#5a6580">123MB</text>
+    <!-- COS 存储桶 -->
+    <ellipse cx="100" cy="40" rx="20" ry="6" class="sa-cloth-a"/>
+    <rect x="80" y="40" width="40" height="22" class="sa-cloth-a"/>
+    <ellipse cx="100" cy="62" rx="20" ry="6" fill="#1f3a8a"/>
+    <text x="92" y="55" font-size="6" fill="#fff" font-weight="bold">COS</text>
+    <!-- 上传箭头 -->
+    <path d="M44 55 L80 50" class="sa-line" stroke-dasharray="3 2" stroke="#2b5cff"/>
+    <polygon points="80,50 74,47 74,53" fill="#2b5cff"/>
+    <text x="55" y="46" font-size="5" class="sa-cloth-a" font-weight="bold">PUT</text>
+    <!-- 工单（右侧） -->
+    <rect x="142" y="22" width="50" height="76" rx="3" fill="#fff" stroke="#c4cbde"/>
+    <rect x="146" y="26" width="42" height="6" class="sa-cloth-b"/>
+    <text x="148" y="31" font-size="5" fill="#fff" font-weight="bold">TICKET #4521</text>
+    <rect x="146" y="38" width="38" height="3" fill="#5a6580" opacity=".4"/>
+    <rect x="146" y="44" width="34" height="3" fill="#5a6580" opacity=".4"/>
+    <!-- 状态翻转 -->
+    <rect x="146" y="52" width="20" height="8" rx="2" fill="#fff2e8" stroke="#ff7a45"/>
+    <text x="148" y="58" font-size="5" fill="#ff7a45">escalat</text>
+    <text x="170" y="58" font-size="6" fill="#5a6580">→</text>
+    <rect x="178" y="52" width="14" height="8" rx="2" class="sa-cloth-c"/>
+    <text x="180" y="58" font-size="5" fill="#fff" font-weight="bold">resolv</text>
+    <!-- 嵌入：纪要+录制链接 -->
+    <rect x="146" y="64" width="42" height="3" class="sa-accent"/>
+    <rect x="146" y="69" width="38" height="3" class="sa-accent" opacity=".6"/>
+    <rect x="146" y="74" width="40" height="3" fill="#5a6580" opacity=".3"/>
+    <text x="146" y="86" font-size="5" class="sa-cloth-c" font-weight="bold">✓ 已回写</text>
+    <!-- Webhook 弧线（云→工单） -->
+    <path d="M120 56 Q132 50 142 60" class="sa-line" stroke-dasharray="2 2" stroke="#2b5cff"/>
+    <polygon points="142,60 137,56 138,62" fill="#2b5cff"/>
+  `,
+  '至信链存证 + BI 看板更新': `
+    <rect x="0" y="0" width="200" height="120" class="sa-fill-soft" rx="6"/>
+    <!-- 左侧：区块链链条 -->
+    <g>
+      <rect x="10" y="38" width="22" height="22" rx="3" class="sa-cloth-c"/>
+      <text x="13" y="51" font-size="6" fill="#fff" font-weight="bold">SHA</text>
+      <text x="13" y="58" font-size="5" fill="#fff">…3a7</text>
+      <rect x="36" y="38" width="22" height="22" rx="3" class="sa-cloth-c"/>
+      <text x="39" y="51" font-size="6" fill="#fff" font-weight="bold">SHA</text>
+      <text x="39" y="58" font-size="5" fill="#fff">…b21</text>
+      <rect x="62" y="38" width="22" height="22" rx="3" class="sa-cloth-a"/>
+      <text x="65" y="51" font-size="6" fill="#fff" font-weight="bold">SHA</text>
+      <text x="65" y="58" font-size="5" fill="#fff">…f9c</text>
+      <line x1="32" y1="49" x2="36" y2="49" class="sa-line"/>
+      <line x1="58" y1="49" x2="62" y2="49" class="sa-line"/>
+      <text x="20" y="74" font-size="6" fill="#5a6580">至信链 TrustSQL</text>
+    </g>
+    <!-- 上链锁图标 -->
+    <rect x="40" y="20" width="18" height="14" rx="2" class="sa-cloth-a"/>
+    <path d="M44 20 Q44 12 49 12 Q54 12 54 20" stroke="#2b5cff" stroke-width="1.6" fill="none"/>
+    <circle cx="49" cy="27" r="2" fill="#fff"/>
+    <!-- BI 看板（右侧） -->
+    <rect x="100" y="22" width="92" height="80" rx="4" fill="#fff" stroke="#c4cbde"/>
+    <rect x="100" y="22" width="92" height="10" class="sa-screen"/>
+    <text x="105" y="29" font-size="6" fill="#fff" font-weight="bold">CEO 看板</text>
+    <!-- 柱状图 -->
+    <rect x="108" y="76" width="8" height="18" class="sa-cloth-a"/>
+    <rect x="120" y="68" width="8" height="26" class="sa-cloth-a"/>
+    <rect x="132" y="58" width="8" height="36" class="sa-cloth-a"/>
+    <rect x="144" y="50" width="8" height="44" class="sa-cloth-c"/>
+    <line x1="105" y1="94" x2="158" y2="94" stroke="#5a6580" stroke-width="1"/>
+    <!-- KPI 数字 -->
+    <text x="162" y="48" font-size="5" fill="#5a6580">处置时长</text>
+    <text x="162" y="56" font-size="9" class="sa-cloth-c" font-weight="bold">4h</text>
+    <text x="178" y="56" font-size="6" fill="#52c41a">↓89%</text>
+    <text x="162" y="72" font-size="5" fill="#5a6580">首问解决</text>
+    <text x="162" y="80" font-size="9" class="sa-cloth-c" font-weight="bold">+28pt</text>
+    <!-- 折线趋势 -->
+    <path d="M105 50 L115 46 L125 42 L135 38 L145 36" stroke="#52c41a" stroke-width="1.4" fill="none"/>
+    <circle cx="145" cy="36" r="2" class="sa-cloth-c"/>
+  `
+};
+
+/* role 兜底插画（未命中关键词时使用） */
+const SCENE_FALLBACK = {
+  0: `<!-- 客户系统：办公桌前管家+电脑 -->
+    <rect x="0" y="0" width="200" height="120" class="sa-fill-warm" rx="6"/>
+    <rect x="20" y="78" width="160" height="6" fill="#d48806"/>
+    <rect x="40" y="50" width="48" height="32" rx="2" class="sa-screen"/>
+    <rect x="44" y="54" width="40" height="20" fill="#69b1ff"/>
+    <rect x="46" y="58" width="36" height="2" fill="#fff" opacity=".7"/>
+    <rect x="46" y="62" width="24" height="2" fill="#fff" opacity=".5"/>
+    <rect x="46" y="66" width="30" height="2" fill="#fff" opacity=".5"/>
+    <circle cx="120" cy="42" r="9" class="sa-skin"/>
+    <path d="M111 38 Q120 28 129 38 L129 43 Q120 40 111 43 Z" class="sa-hair"/>
+    <rect x="110" y="50" width="20" height="32" rx="3" class="sa-cloth-b"/>
+    <rect x="148" y="56" width="34" height="26" rx="2" fill="#fff" stroke="#5a6580"/>
+    <rect x="151" y="60" width="28" height="2" fill="#5a6580" opacity=".4"/>
+    <rect x="151" y="64" width="22" height="2" fill="#5a6580" opacity=".4"/>
+    <rect x="151" y="68" width="26" height="2" fill="#5a6580" opacity=".4"/>
+    <text x="148" y="46" font-size="5" fill="#5a6580">客户业务系统</text>`,
+  1: `<!-- 腾讯会议：多窗口视频会议 -->
+    <rect x="0" y="0" width="200" height="120" class="sa-fill-soft" rx="6"/>
+    <rect x="14" y="20" width="172" height="84" rx="4" class="sa-screen"/>
+    <rect x="18" y="24" width="40" height="36" fill="#1e3a8a"/>
+    <circle cx="38" cy="38" r="6" class="sa-skin"/>
+    <rect x="30" y="46" width="16" height="14" class="sa-cloth-a"/>
+    <rect x="62" y="24" width="40" height="36" fill="#1f3a8a"/>
+    <circle cx="82" cy="38" r="6" class="sa-skin"/>
+    <rect x="74" y="46" width="16" height="14" class="sa-cloth-c"/>
+    <rect x="106" y="24" width="40" height="36" fill="#1e3a8a"/>
+    <circle cx="126" cy="38" r="6" class="sa-skin"/>
+    <rect x="118" y="46" width="16" height="14" class="sa-cloth-b"/>
+    <rect x="150" y="24" width="32" height="36" fill="#1f3a8a"/>
+    <circle cx="166" cy="38" r="6" class="sa-skin"/>
+    <rect x="158" y="46" width="16" height="14" class="sa-cloth-d"/>
+    <!-- 控制条 -->
+    <rect x="18" y="68" width="164" height="32" fill="#0f172a"/>
+    <circle cx="50" cy="84" r="7" class="sa-cloth-a"/>
+    <rect x="46" y="80" width="8" height="3" fill="#fff"/>
+    <circle cx="80" cy="84" r="7" class="sa-cloth-a"/>
+    <path d="M76 84 L80 81 L80 87 Z M80 84 L84 81 L84 87 Z" fill="#fff"/>
+    <circle cx="110" cy="84" r="7" class="sa-warn"/>
+    <path d="M106 80 L114 88 M114 80 L106 88" stroke="#fff" stroke-width="1.6"/>
+    <text x="138" y="88" font-size="6" fill="#7dd3fc">腾讯会议</text>`,
+  2: `<!-- 新建模块：服务器机柜 + 齿轮 -->
+    <rect x="0" y="0" width="200" height="120" class="sa-fill-grass" rx="6"/>
+    <rect x="50" y="20" width="48" height="84" rx="3" class="sa-screen"/>
+    <rect x="54" y="26" width="40" height="14" fill="#1f3a8a"/>
+    <circle cx="58" cy="33" r="1.5" class="sa-cloth-c"/>
+    <circle cx="64" cy="33" r="1.5" class="sa-cloth-a"/>
+    <rect x="70" y="30" width="20" height="6" fill="#fff" opacity=".4"/>
+    <rect x="54" y="44" width="40" height="14" fill="#1f3a8a"/>
+    <circle cx="58" cy="51" r="1.5" class="sa-cloth-c"/>
+    <rect x="70" y="48" width="20" height="6" fill="#fff" opacity=".4"/>
+    <rect x="54" y="62" width="40" height="14" fill="#1f3a8a"/>
+    <circle cx="58" cy="69" r="1.5" class="sa-cloth-c"/>
+    <rect x="70" y="66" width="20" height="6" fill="#fff" opacity=".4"/>
+    <rect x="54" y="80" width="40" height="14" fill="#1f3a8a"/>
+    <circle cx="58" cy="87" r="1.5" class="sa-cloth-a"/>
+    <rect x="70" y="84" width="20" height="6" fill="#fff" opacity=".4"/>
+    <!-- 齿轮装饰 -->
+    <g transform="translate(140 40)">
+      <circle r="14" class="sa-cloth-c"/>
+      <circle r="6" fill="#fff"/>
+      <rect x="-2" y="-18" width="4" height="6" class="sa-cloth-c"/>
+      <rect x="-2" y="12" width="4" height="6" class="sa-cloth-c"/>
+      <rect x="-18" y="-2" width="6" height="4" class="sa-cloth-c"/>
+      <rect x="12" y="-2" width="6" height="4" class="sa-cloth-c"/>
+    </g>
+    <g transform="translate(160 80)">
+      <circle r="9" class="sa-cloth-a"/>
+      <circle r="4" fill="#fff"/>
+      <rect x="-1.5" y="-12" width="3" height="4" class="sa-cloth-a"/>
+      <rect x="-1.5" y="8" width="3" height="4" class="sa-cloth-a"/>
+      <rect x="-12" y="-1.5" width="4" height="3" class="sa-cloth-a"/>
+      <rect x="8" y="-1.5" width="4" height="3" class="sa-cloth-a"/>
+    </g>
+    <text x="120" y="108" font-size="6" fill="#5a6580">新建模块服务</text>`
+};
+
+/* 关键词模糊匹配 → 复用 SCENE_LIB（其他场景的步骤可以蹭 S1 已经画好的） */
+function sceneArtFor(title, role) {
+  if (SCENE_LIB[title]) return SCENE_LIB[title];
+  // 关键词模糊命中（其他场景里出现类似动作时复用同一张插画）
+  const keymap = [
+    [/(投诉|工单升级|escalate)/, '业主投诉工单升级'],
+    [/(Webhook|推送|回调|通知)/, '工单 Webhook 推送到集成层'],
+    [/(建会|创建.*会议|入会链接)/, 'REST 建会 + 入会链接生成'],
+    [/(一键入会|入会|企微.*入会)/, '企微/APP 一键入会'],
+    [/(ASR|转写|实时.*文字|关键词)/, 'ASR 实时转写 + 关键词抓取'],
+    [/(LLM|大模型|纪要|抽取|要素)/, 'LLM 自动生成处置纪要'],
+    [/(回写|状态机|闭环|回流)/, '结果 Webhook 回写工单'],
+    [/(上链|至信链|SHA|存证.*BI|看板|仪表盘|榜单|钻取)/, '至信链存证 + BI 看板更新']
+  ];
+  for (const [re, k] of keymap) {
+    if (re.test(title) && SCENE_LIB[k]) return SCENE_LIB[k];
+  }
+  return SCENE_FALLBACK[role] || SCENE_FALLBACK[0];
+}
+
+/* ============ 渲染 ============ */
+const main = document.getElementById('main');
+const nav = document.getElementById('nav');
+
+function renderScene(key) {
+  const s = scenes[key];
+  const nodeCount = s.steps.length;
+  // 计算布局：横向 4 列 × 上下 2 行（8步）或单行（<=6步）
+  const perRow = nodeCount > 5 ? Math.ceil(nodeCount / 2) : nodeCount;
+  const rows = nodeCount > 5 ? 2 : 1;
+  const nodeW = 220, nodeH = 196;
+  const gapX = 38, gapY = 60;
+  const padX = 80, padY = 110;
+  const svgW = padX * 2 + perRow * nodeW + (perRow - 1) * gapX;
+  const svgH = padY * 2 + rows * nodeH + (rows - 1) * gapY + 60;
+
+  const positions = s.steps.map((step, i) => {
+    const row = Math.floor(i / perRow);
+    const colInRow = row === 0 ? i : (i - perRow);
+    // 偶数行从左到右，奇数行从右到左（蛇形）
+    const effectiveCol = row % 2 === 0 ? colInRow : (perRow - 1 - colInRow);
+    const x = padX + effectiveCol * (nodeW + gapX);
+    const y = padY + row * (nodeH + gapY);
+    return { x, y, step, idx: i, row, effectiveCol };
+  });
+
+  // 构建连线
+  const connections = [];
+  for (let i = 0; i < positions.length - 1; i++) {
+    const a = positions[i], b = positions[i + 1];
+    if (a.row === b.row) {
+      // 同行，水平箭头
+      if (a.x < b.x) {
+        connections.push({
+          from: i, to: i + 1,
+          d: `M${a.x + nodeW} ${a.y + nodeH/2} L${b.x} ${b.y + nodeH/2}`,
+          head: { x: b.x, y: b.y + nodeH/2, dir: 'right' }
+        });
+      } else {
+        connections.push({
+          from: i, to: i + 1,
+          d: `M${a.x} ${a.y + nodeH/2} L${b.x + nodeW} ${b.y + nodeH/2}`,
+          head: { x: b.x + nodeW, y: b.y + nodeH/2, dir: 'left' }
+        });
+      }
+    } else {
+      // 换行，U 型弯
+      const yMid = a.y + nodeH + (gapY / 2);
+      if (a.x >= b.x) {
+        // 从右到左换行：从 a 的下边向下，向左，再向下到 b
+        connections.push({
+          from: i, to: i + 1,
+          d: `M${a.x + nodeW/2} ${a.y + nodeH} L${a.x + nodeW/2} ${yMid} L${b.x + nodeW/2} ${yMid} L${b.x + nodeW/2} ${b.y}`,
+          head: { x: b.x + nodeW/2, y: b.y, dir: 'down' }
+        });
+      } else {
+        connections.push({
+          from: i, to: i + 1,
+          d: `M${a.x + nodeW/2} ${a.y + nodeH} L${a.x + nodeW/2} ${yMid} L${b.x + nodeW/2} ${yMid} L${b.x + nodeW/2} ${b.y}`,
+          head: { x: b.x + nodeW/2, y: b.y, dir: 'down' }
+        });
+      }
+    }
+  }
+
+  // 角色泳道背景（根据 role 0/1/2 上色）
+  const roleColors = ['#fff7e6', '#e6f0ff', '#f6ffed'];
+  const roleBorders = ['#ffc069', '#91b4ff', '#95de64'];
+
+  const svgNodes = positions.map(p => {
+    const rc = roleColors[p.step.role];
+    const rb = roleBorders[p.step.role];
+    const icon = iconFor(p.step.title, p.step.role);
+    const sceneArt = sceneArtFor(p.step.title, p.step.role);
+    // done 对勾路径（画在右上角图标圆上）
+    const ckCx = nodeW - 18, ckCy = 18;
+    const checkPath = `M${ckCx-6} ${ckCy} L${ckCx-2} ${ckCy+4} L${ckCx+6} ${ckCy-4}`;
+    // 截断标题：节点宽 220，约 16 字
+    const titleText = p.step.title.length > 16 ? p.step.title.slice(0,15)+'…' : p.step.title;
+    return `
+      <g class="node" data-idx="${p.idx}" data-cx="${p.x + nodeW/2}" data-cy="${p.y + nodeH/2}" transform="translate(${p.x},${p.y})">
+        <rect width="${nodeW}" height="${nodeH}" rx="10" style="fill:${rc};stroke:${rb}"/>
+        <!-- 顶部 STEP 横条 -->
+        <text x="12" y="20" font-size="10" font-weight="700" fill="#5a6580" letter-spacing="0.5">STEP ${p.idx + 1}</text>
+        <text x="12" y="38" font-size="13" font-weight="600">${titleText}</text>
+        <text x="12" y="52" font-size="9.5" fill="#8892a6">${['客户系统','腾讯会议','新建模块'][p.step.role]}</text>
+        <!-- 右上角图标徽章 + done 对勾 -->
+        <circle class="node-icon-bg" cx="${nodeW - 18}" cy="18" r="13"/>
+        <text class="node-icon-text" x="${nodeW - 18}" y="19">${icon}</text>
+        <path class="node-check" d="${checkPath}"/>
+        <!-- 场景插画区（200×120，行为视图） -->
+        <rect class="scene-art-bg" x="10" y="62" width="200" height="124" rx="6"/>
+        <rect class="scene-art-frame" x="10" y="62" width="200" height="124" rx="6"/>
+        <svg x="10" y="62" width="200" height="124" viewBox="${SCENE_VIEWBOX}" preserveAspectRatio="xMidYMid meet">
+          ${sceneArt}
+        </svg>
+      </g>
+    `;
+  }).join('');
+
+  const svgArrows = connections.map((c, i) => {
+    // 箭头三角形
+    const h = c.head;
+    let head;
+    if (h.dir === 'right') {
+      head = `<polygon class="arrow-head" data-idx="${i}" points="${h.x},${h.y} ${h.x-8},${h.y-5} ${h.x-8},${h.y+5}"/>`;
+    } else if (h.dir === 'left') {
+      head = `<polygon class="arrow-head" data-idx="${i}" points="${h.x},${h.y} ${h.x+8},${h.y-5} ${h.x+8},${h.y+5}"/>`;
+    } else {
+      head = `<polygon class="arrow-head" data-idx="${i}" points="${h.x},${h.y} ${h.x-5},${h.y-8} ${h.x+5},${h.y-8}"/>`;
+    }
+    return `<path id="arrow-${key}-${i}" class="arrow" data-idx="${i}" d="${c.d}"/>${head}`;
+  }).join('');
+
+  const kpiHtml = s.kpis.map(k => `<span class="kpi ${k.cls||''}">${k.t}</span>`).join('');
+
+  const valueHtml = s.value ? `
+    <div class="value-block">
+      <span class="v-title">✦ 应用价值（数据沉淀 · 大模型加持 · 业务外溢）</span>
+      <div class="v-row">
+        <div class="v-col">
+          <div class="v-col-hdr">📊 数据沉淀价值</div>
+          <ul>${s.value.data.map(x => `<li>${x}</li>`).join('')}</ul>
+        </div>
+        <div class="v-col">
+          <div class="v-col-hdr llm">🤖 与大模型结合</div>
+          <ul>${s.value.llm.map(x => `<li>${x}</li>`).join('')}</ul>
+        </div>
+        <div class="v-col">
+          <div class="v-col-hdr more">🌱 更多溢出价值</div>
+          <ul>${s.value.more.map(x => `<li>${x}</li>`).join('')}</ul>
+        </div>
+      </div>
+    </div>
+  ` : '';
+
+  const arch = (window.PROOF_ARCH && window.PROOF_ARCH[key]) || null;
+  const archHtml = arch ? `
+    <section class="arch">
+      <div class="arch-title">
+        ${arch.title}
+        <span class="arch-src">同源：property_proof.html</span>
+      </div>
+      ${arch.svg}
+      <div class="arch-cap">${arch.cap}</div>
+    </section>
+  ` : '';
+
+  return `
+    <div id="${key}" class="scene ${key === 's1' ? 'active' : ''}">
+      <div class="scene-header">
+        <h2>${s.title}</h2>
+        <div class="pain">痛点：${s.pain}</div>
+        <div style="margin-top:10px;">${kpiHtml}</div>
+        ${valueHtml}
+      </div>
+
+      <div class="flow-container">
+        <div class="canvas-wrap">
+          <svg viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg">
+            <g>
+              ${s.roles.map((r, i) => `
+                <rect class="role-band" x="10" y="${20 + i * 24}" width="150" height="20" rx="3" style="fill:${roleColors[i]};stroke:${roleBorders[i]}"/>
+                <text class="role-label" x="18" y="${34 + i * 24}">● ${r}</text>
+              `).join('')}
+            </g>
+            ${svgArrows}
+            ${svgNodes}
+            <g class="fx-layer" data-scene="${key}"></g>
+          </svg>
+        </div>
+
+        <div class="side-panel" data-scene="${key}">
+          <div class="breadcrumb"><b>${s.title.split(' · ')[0]}</b> · ${s.title.split(' · ')[1]} › <span class="crumb-step">欢迎</span></div>
+          <div class="progress-bar"><div class="fill" style="width:0%"></div></div>
+          <div class="progress-text">
+            <span class="progress-label">准备就绪 · 共 ${nodeCount} 步</span>
+            <span class="progress-pct">0 / ${nodeCount}</span>
+          </div>
+          <span class="step-tag">STEP 0 · 欢迎</span>
+          <h3>点击节点或「下一步」开始演示</h3>
+          <div class="step-cards">
+            <div class="card card-welcome">
+              <div class="card-hdr">场景痛点</div>
+              <div class="card-body">${s.pain}</div>
+            </div>
+            <div class="card card-welcome">
+              <div class="card-hdr">演示说明</div>
+              <div class="card-body">共 <b>${nodeCount}</b> 步，每步对应真实 API / 系统对接，时效与 SLA 与 <b>RFP v2.3</b> 一致。点击左侧节点、按「下一步」或开启「自动播放」即可开始。</div>
+            </div>
+          </div>
+          <div class="controls">
+            <button class="btn-prev" disabled>← 上一步</button>
+            <button class="btn-next primary">下一步 →</button>
+            <button class="btn-reset">重放</button>
+          </div>
+          <div class="auto-row">
+            <button class="btn-auto">▶ 自动播放</button>
+            <div class="spd">
+              <button class="btn-spd" data-spd="0.5">0.5×</button>
+              <button class="btn-spd active" data-spd="1">1×</button>
+              <button class="btn-spd" data-spd="2">2×</button>
+            </div>
+          </div>
+          <div class="kbd-tip">
+            <span class="kbd">←</span><span class="kbd">→</span> 翻步 ·
+            <span class="kbd">Space</span> 播放/暂停 ·
+            <span class="kbd">R</span> 重放 ·
+            <span class="kbd">1</span>-<span class="kbd">7</span> 切场景
+          </div>
+        </div>
+      </div>
+
+      ${archHtml}
+    </div>
+  `;
+}
+
+/* ============ 挂载所有场景 ============ */
+main.innerHTML = Object.keys(scenes).map(k => renderScene(k)).join('');
+
+/* ============ 交互逻辑 ============ */
+const state = {}; // 每个场景一个 currentStep
+Object.keys(scenes).forEach(k => state[k] = -1); // -1 = 未开始
+
+function updateScene(key, opts = {}) {
+  const sceneEl = document.getElementById(key);
+  const cur = state[key];
+  const s = scenes[key];
+  const total = s.steps.length;
+
+  // 节点状态
+  sceneEl.querySelectorAll('.node').forEach(n => {
+    const i = parseInt(n.dataset.idx);
+    n.classList.remove('done', 'active', 'pulse');
+    if (i < cur) n.classList.add('done');
+    else if (i === cur) n.classList.add('active', 'pulse');
+  });
+
+  // 箭头状态：i < cur → done；i === cur - 1 且前进中 → flowing（由 stepForward 触发）
+  sceneEl.querySelectorAll('.arrow, .arrow-head').forEach(a => {
+    const i = parseInt(a.dataset.idx);
+    a.classList.remove('flowing');
+    a.classList.toggle('done', i < cur);
+  });
+
+  // ripple 层：清掉旧的，给当前 active 节点加两圈涟漪
+  const fx = sceneEl.querySelector('.fx-layer');
+  fx.innerHTML = '';
+  if (cur >= 0 && cur < total) {
+    const activeNode = sceneEl.querySelector(`.node[data-idx="${cur}"]`);
+    if (activeNode) {
+      const cx = parseFloat(activeNode.dataset.cx);
+      const cy = parseFloat(activeNode.dataset.cy);
+      fx.insertAdjacentHTML('beforeend', `
+        <circle class="ripple-ring ripple-on" cx="${cx}" cy="${cy}" r="30"/>
+        <circle class="ripple-ring ripple-on" cx="${cx}" cy="${cy}" r="30" style="animation-delay:.6s"/>
+      `);
+    }
+  }
+
+  // 侧边栏
+  const panel = sceneEl.querySelector('.side-panel');
+  const step = cur >= 0 && cur < total ? s.steps[cur] : null;
+  const fill = panel.querySelector('.fill');
+  const label = panel.querySelector('.progress-label');
+  const pct = panel.querySelector('.progress-pct');
+  const stepTag = panel.querySelector('.step-tag');
+  const h3 = panel.querySelector('h3');
+  const cards = panel.querySelector('.step-cards');
+  const crumb = panel.querySelector('.crumb-step');
+  const btnPrev = panel.querySelector('.btn-prev');
+  const btnNext = panel.querySelector('.btn-next');
+
+  const progressN = cur + 1;
+  fill.style.width = (Math.max(progressN, 0) / total * 100) + '%';
+  pct.textContent = `${Math.max(progressN, 0)} / ${total}`;
+
+  const roleName = ['客户系统','腾讯会议','新建模块'];
+  const roleBadge = ['客户系统','腾讯会议能力','新建模块'];
+
+  if (cur < 0) {
+    label.textContent = `准备就绪 · 共 ${total} 步`;
+    stepTag.textContent = 'STEP 0 · 欢迎';
+    h3.textContent = '点击节点或「下一步」开始演示';
+    crumb.textContent = '欢迎';
+    cards.innerHTML = `
+      <div class="card card-welcome">
+        <div class="card-hdr">场景痛点</div>
+        <div class="card-body">${s.pain}</div>
+      </div>
+      <div class="card card-welcome">
+        <div class="card-hdr">演示说明</div>
+        <div class="card-body">共 <b>${total}</b> 步，每步对应真实 API / 系统对接，时效与 SLA 与 <b>RFP v2.3</b> 一致。点击左侧节点、按「下一步」或开启「自动播放」即可开始。</div>
+      </div>
+    `;
+    cards.classList.remove('enter');
+    btnPrev.disabled = true;
+    btnNext.disabled = false;
+    btnNext.textContent = '下一步 →';
+  } else if (cur >= total) {
+    label.textContent = '流程已完成';
+    stepTag.textContent = '✓ 完成';
+    h3.textContent = '端到端流程已跑通 ✓';
+    crumb.textContent = '完成';
+    cards.innerHTML = `
+      <div class="card" style="border-left:3px solid #52c41a;">
+        <div class="card-hdr">本场景 KPI</div>
+        <div class="card-body">${s.kpis.map(k => `<span class="chip" style="display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:10px;background:#f6ffed;color:#237804;border:1px solid #b7eb8f;font-size:11px;">${k.t}</span>`).join('')}</div>
+      </div>
+      <div class="card">
+        <div class="card-hdr">后续动作</div>
+        <div class="card-body">切换上方 Tab 查看下一个场景，或点「重放」重新演示。该流程对应的 NFR / 工作量 / 部署形态 / 风险回滚详见下方 RFP v2.3 架构图。</div>
+      </div>
+    `;
+    cards.classList.remove('enter');
+    void cards.offsetWidth;
+    cards.classList.add('enter');
+    btnPrev.disabled = false;
+    btnNext.disabled = true;
+    btnNext.textContent = '完成 ✓';
+  } else {
+    label.textContent = `进行中 · 第 ${cur + 1} / ${total} 步`;
+    stepTag.textContent = `STEP ${cur + 1} · ${roleBadge[step.role]}`;
+    h3.textContent = step.title;
+    crumb.innerHTML = `STEP ${cur + 1} · <b>${step.title}</b>`;
+
+    // SLA chips: 切分 step.time 中的逗号/斜杠，生成徽章；若没有则整个作为一个
+    const slaParts = step.time.split(/[,、/·]/).map(x => x.trim()).filter(Boolean);
+    const slaChips = slaParts.length > 0
+      ? slaParts.map(t => `<span class="chip">${t}</span>`).join('')
+      : `<span class="chip">${step.time}</span>`;
+
+    cards.innerHTML = `
+      <div class="card card-role-${step.role}">
+        <div class="card-hdr"><span class="idx">1</span>触发条件 · 谁发起</div>
+        <div class="card-body">${step.meta}</div>
+      </div>
+      <div class="card card-role-${step.role}">
+        <div class="card-hdr"><span class="idx">2</span>调用路径 · API / 协议</div>
+        <div class="card-body"><code>${step.api}</code></div>
+      </div>
+      <div class="card card-sla card-role-${step.role}">
+        <div class="card-hdr"><span class="idx">3</span>SLA 指标</div>
+        <div class="card-body"><div class="chips">${slaChips}</div></div>
+      </div>
+      <div class="card card-role-${step.role}">
+        <div class="card-hdr"><span class="idx">4</span>业务产出 · 下一步输入</div>
+        <div class="card-body">${step.desc}</div>
+      </div>
+    `;
+    // 触发入场动画
+    cards.classList.remove('enter');
+    void cards.offsetWidth;
+    cards.classList.add('enter');
+
+    btnPrev.disabled = false;
+    btnNext.disabled = false;
+    btnNext.textContent = cur === total - 1 ? '完成 ✓' : '下一步 →';
+  }
+
+  // 前进过程中：给 cur-1 那条 arrow 加 flowing + 发射数据包
+  if (opts.flowFrom !== undefined && opts.flowFrom >= 0) {
+    const arrowIdx = opts.flowFrom;
+    const arr = sceneEl.querySelector(`.arrow[data-idx="${arrowIdx}"]`);
+    if (arr) {
+      arr.classList.add('flowing');
+      // 插入数据包并沿 path 跑
+      const path = sceneEl.querySelector(`#arrow-${key}-${arrowIdx}`);
+      if (path) {
+        const roleColors = ['#ff9a2e', '#2b5cff', '#52c41a'];
+        const fromRole = s.steps[arrowIdx].role;
+        const color = roleColors[fromRole];
+        const packet = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        packet.setAttribute('r', '5');
+        packet.setAttribute('class', 'data-packet');
+        packet.setAttribute('fill', color);
+        packet.style.filter = `drop-shadow(0 0 6px ${color})`;
+        const mp = document.createElementNS('http://www.w3.org/2000/svg', 'animateMotion');
+        mp.setAttribute('dur', (0.9 / playerSpeed) + 's');
+        mp.setAttribute('repeatCount', '1');
+        mp.setAttribute('fill', 'freeze');
+        const mpPath = document.createElementNS('http://www.w3.org/2000/svg', 'mpath');
+        mpPath.setAttributeNS('http://www.w3.org/1999/xlink', 'href', `#arrow-${key}-${arrowIdx}`);
+        mp.appendChild(mpPath);
+        packet.appendChild(mp);
+        fx.appendChild(packet);
+        setTimeout(() => {
+          if (packet.parentNode) packet.parentNode.removeChild(packet);
+          if (arr.classList) arr.classList.remove('flowing');
+        }, 1000 / playerSpeed);
+      }
+    }
+  }
+}
+
+/* ============ 自动播放状态 ============ */
+let playerTimer = null;
+let playerSpeed = 1;
+let playingKey = null;
+
+function isPlaying() { return playerTimer !== null; }
+
+function stopAutoplay() {
+  if (playerTimer) { clearTimeout(playerTimer); playerTimer = null; }
+  if (playingKey) {
+    const sceneEl = document.getElementById(playingKey);
+    if (sceneEl) {
+      const btn = sceneEl.querySelector('.btn-auto');
+      if (btn) { btn.textContent = '▶ 自动播放'; btn.classList.remove('active'); }
+    }
+  }
+  playingKey = null;
+}
+
+function startAutoplay(key) {
+  stopAutoplay();
+  playingKey = key;
+  const sceneEl = document.getElementById(key);
+  const btn = sceneEl.querySelector('.btn-auto');
+  btn.textContent = '⏸ 暂停';
+  btn.classList.add('active');
+  const total = scenes[key].steps.length;
+  // 若已完成，先重置
+  if (state[key] >= total) {
+    state[key] = -1;
+    updateScene(key);
+  }
+  const tick = () => {
+    if (playingKey !== key) return;
+    const prev = state[key];
+    if (state[key] < total) state[key]++;
+    updateScene(key, { flowFrom: prev >= 0 ? prev : undefined });
+    if (state[key] >= total) {
+      stopAutoplay();
+      return;
+    }
+    playerTimer = setTimeout(tick, 3800 / playerSpeed);
+  };
+  // 首跳立即执行一次
+  playerTimer = setTimeout(tick, 200);
+}
+
+/* ============ 步进操作（带流动效果） ============ */
+function stepForward(key) {
+  const total = scenes[key].steps.length;
+  if (state[key] >= total) return;
+  const prev = state[key];
+  state[key]++;
+  updateScene(key, { flowFrom: prev >= 0 ? prev : undefined });
+}
+function stepBack(key) {
+  if (state[key] > -1) {
+    state[key]--;
+    updateScene(key);
+  }
+}
+function resetScene(key) {
+  state[key] = -1;
+  updateScene(key);
+}
+
+/* ============ 绑定 ============ */
+document.querySelectorAll('.scene').forEach(sceneEl => {
+  const key = sceneEl.id;
+  sceneEl.querySelectorAll('.node').forEach(n => {
+    n.addEventListener('click', () => {
+      stopAutoplay();
+      const i = parseInt(n.dataset.idx);
+      const prev = state[key];
+      state[key] = i;
+      // 向前跳跃才展示流动效果
+      updateScene(key, { flowFrom: (i > prev && prev >= 0) ? i - 1 : undefined });
+    });
+  });
+  sceneEl.querySelector('.btn-next').addEventListener('click', () => {
+    stopAutoplay();
+    stepForward(key);
+  });
+  sceneEl.querySelector('.btn-prev').addEventListener('click', () => {
+    stopAutoplay();
+    stepBack(key);
+  });
+  sceneEl.querySelector('.btn-reset').addEventListener('click', () => {
+    stopAutoplay();
+    resetScene(key);
+  });
+  sceneEl.querySelector('.btn-auto').addEventListener('click', () => {
+    if (playingKey === key) stopAutoplay();
+    else startAutoplay(key);
+  });
+  sceneEl.querySelectorAll('.btn-spd').forEach(b => {
+    b.addEventListener('click', () => {
+      sceneEl.querySelectorAll('.btn-spd').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      playerSpeed = parseFloat(b.dataset.spd) || 1;
+      // 如果正在播放，重新排下一拍
+      if (playingKey === key && playerTimer) {
+        clearTimeout(playerTimer);
+        playerTimer = setTimeout(() => startAutoplayTick(key), 50);
+      }
+    });
+  });
+  updateScene(key);
+});
+
+function startAutoplayTick(key) {
+  // 被速度切换重用：不重置进度，只重新跑 tick
+  const total = scenes[key].steps.length;
+  if (state[key] >= total) { stopAutoplay(); return; }
+  const tick = () => {
+    if (playingKey !== key) return;
+    const prev = state[key];
+    if (state[key] < total) state[key]++;
+    updateScene(key, { flowFrom: prev >= 0 ? prev : undefined });
+    if (state[key] >= total) { stopAutoplay(); return; }
+    playerTimer = setTimeout(tick, 3800 / playerSpeed);
+  };
+  playerTimer = setTimeout(tick, 100);
+}
+
+/* ============ Tab 切换 ============ */
+function activateScene(k) {
+  stopAutoplay();
+  nav.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.scene === k));
+  document.querySelectorAll('.scene').forEach(s => s.classList.toggle('active', s.id === k));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+nav.querySelectorAll('button').forEach(btn => {
+  btn.addEventListener('click', () => activateScene(btn.dataset.scene));
+});
+
+/* ============ 键盘快捷键 ============ */
+function currentSceneKey() {
+  const act = document.querySelector('.scene.active');
+  return act ? act.id : 's1';
+}
+document.addEventListener('keydown', e => {
+  // 若焦点在输入控件，不拦截
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea') return;
+  const k = currentSceneKey();
+  if (e.key === 'ArrowRight') { e.preventDefault(); stopAutoplay(); stepForward(k); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); stopAutoplay(); stepBack(k); }
+  else if (e.key === ' ' || e.code === 'Space') {
+    e.preventDefault();
+    if (playingKey === k) stopAutoplay();
+    else startAutoplay(k);
+  }
+  else if (e.key === 'r' || e.key === 'R') { stopAutoplay(); resetScene(k); }
+  else if (/^[1-7]$/.test(e.key)) { activateScene('s' + e.key); }
+});
+</script>
+</body>
+</html>
